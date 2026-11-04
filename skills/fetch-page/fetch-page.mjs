@@ -12,17 +12,12 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFile
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-import { Defuddle as defuddleHtml } from 'defuddle/node';
-import { parseHTML } from 'linkedom';
 import { PROBLEMS } from './page-fixes.mjs';
+import { LOG_DIR, loadLibraries } from './cache.mjs';
 
 const skillDir = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(import.meta.url);
-// buildFrontmatter là hàm CLI defuddle dùng cho --frontmatter; package không export nên lấy theo
-// đường dẫn file. Version defuddle được ghim trong package.json để đường dẫn này không đổi.
-const { buildFrontmatter } = require(join(skillDir, 'node_modules/defuddle/dist/frontmatter.js'));
-const defuddleBundlePath = join(skillDir, 'node_modules/defuddle/dist/index.full.js');
+// Thư viện npm nằm trong thư mục cache, không nằm trong thư mục skill (xem cache.mjs).
+const { Defuddle: defuddleHtml, parseHTML, buildFrontmatter, defuddleBundlePath } = await loadLibraries();
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -78,14 +73,13 @@ function render(result, format) {
 
 const log = (...parts) => console.error(...parts);
 
-// Lần fetch có vấn đề mà chưa giải quyết được thì ghi lại để dò sau, trong logs/ của thư mục skill (ở
-// project nào gọi skill cũng ghi về một chỗ):
+// Lần fetch có vấn đề mà chưa giải quyết được thì ghi lại để dò sau, trong LOG_DIR (<cache>/logs, xem
+// cache.mjs; project nào gọi skill cũng ghi về một chỗ):
 //   log.jsonl  — mỗi lỗi một dòng, append vào, mỗi dòng một object phẳng: time, url, finalUrl (chỉ khi
 //                redirect), error, html. Một lần fetch còn nhiều lỗi thì ghi nhiều dòng, chung một html.
 //   page-raw/  — HTML của trang trước mọi fix; mở lại được bằng --html để dò.
 //   fix.jsonl  — lỗi đã được fix sửa, để tổng hợp site nào cần fix nào (xem recordFixes). Tách khỏi
 //                log.jsonl để mỗi dòng log.jsonl đều là một việc cần dò.
-const LOG_DIR = join(skillDir, 'logs');
 
 // url là URL lúc gọi, để chạy lại được; finalUrl chỉ ghi khi trang redirect sang chỗ khác.
 function recordFailure({ url, finalUrl, rawHtml, errors }) {

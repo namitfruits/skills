@@ -48,13 +48,7 @@ Trên đường Chrome, defuddle chạy **trong tab** chứ không qua JSDOM: CS
 
 ## Dùng
 
-Thư mục skill: `${CLAUDE_SKILL_DIR}`. Lần đầu (hoặc khi chưa có `node_modules/` trong thư mục skill):
-
-```bash
-npm install --prefix ${CLAUDE_SKILL_DIR}
-```
-
-Mỗi lần lấy trang:
+Thư mục skill: `${CLAUDE_SKILL_DIR}`. Mỗi lần lấy trang:
 
 ```bash
 node ${CLAUDE_SKILL_DIR}/fetch-page.mjs <url> -o /tmp/page.md
@@ -75,10 +69,26 @@ node ${CLAUDE_SKILL_DIR}/fetch-page.mjs <url> -o /tmp/page.md
 | `html` | HTML đã làm sạch, không kèm metadata | Cần giữ cấu trúc HTML (bảng phức tạp, render lại) |
 | `json` | Cả object defuddle trả về: `content` là HTML, `contentMarkdown` là markdown, cùng `title`, `author`, `published`, `schemaOrgData`, `metaTags`…, thêm `fetchedWith` (`"curl_cffi"` hoặc `"chrome"`) | Cần metadata để xử lý tiếp bằng code |
 
-Cần Node ≥ 22 (dùng `WebSocket` có sẵn), Chrome, và [uv](https://docs.astral.sh/uv/) cho đường
+Cần Node ≥ 22 (dùng `WebSocket` có sẵn), npm, Chrome, và [uv](https://docs.astral.sh/uv/) cho đường
 curl_cffi. Lần đầu uv tự cài curl_cffi theo khai báo ở đầu `curl-fetch.py`, mất vài giây. Không có
 uv thì mọi trang đi thẳng Chrome, stderr ghi `curl_cffi không dùng được (không có uv)`. Chrome không
 nằm ở chỗ quen thuộc thì đặt `CHROME_PATH`.
+
+Thư mục skill chỉ chứa code. Script không ghi gì vào đó. Thư viện npm (defuddle, linkedom) và log nằm
+trong thư mục cache của skill:
+
+| Hệ điều hành | Thư mục cache |
+|---|---|
+| macOS, Linux | `$XDG_CACHE_HOME/fetch-page`, không đặt biến đó thì `~/.cache/fetch-page` |
+| Windows | `%LOCALAPPDATA%\fetch-page` |
+
+Đặt `FETCH_PAGE_CACHE` thì script dùng thư mục đó thay cho bảng trên, vd khi chạy thử trong `.tests/`.
+
+Lần chạy đầu, script tự chạy `npm ci` để cài thư viện vào `<cache>/deps/<hash>/`. stderr in
+`cài thư viện vào <thư mục> (chỉ lần đầu)`. Bước này cần mạng và mất vài giây. `<hash>` lấy từ
+`package-lock.json`, nên khi version thư viện đổi thì lần chạy kế tiếp cài vào thư mục mới. Không chạy
+được npm thì script thoát mã 1 với `không chạy được npm` hoặc `npm ci lỗi`. Agent không tự chạy
+`npm install` trong thư mục skill.
 
 stderr in `mở: <url>` lúc bắt đầu. curl_cffi không dùng được thì in thêm
 `curl_cffi không dùng được (<lý do>), mở Chrome`. Sau đó là `đường tải`, `title`, `url` (sau
@@ -93,8 +103,9 @@ Có dòng `cảnh báo:` ở stderr nghĩa là phát hiện được lỗi nhưn
 được in ra, nhưng thiếu chữ hoặc sai định dạng. Báo cho user, và nếu đang ở repo của skill thì đi theo
 [vòng lặp cải tiến](#vòng-lặp-cải-tiến).
 
-Mọi lỗi đều được ghi lại trong `logs/` của thư mục skill. Mỗi dòng là một object phẳng, chỉ append thêm.
-Chạy bằng `--html` thì không ghi gì.
+Mọi lỗi đều được ghi lại trong `<cache>/logs/`, vd `~/.cache/fetch-page/logs/` trên macOS (bảng thư mục
+cache ở mục [Dùng](#dùng)). Mỗi dòng là một object phẳng, chỉ append thêm. Chạy bằng `--html` thì không
+ghi gì. Đường dẫn trong bảng dưới tính từ `<cache>`.
 
 | File | Ghi khi nào | Các field |
 |---|---|---|
@@ -106,7 +117,7 @@ Một lần fetch còn nhiều lỗi thì mỗi lỗi một dòng, các dòng d�
 fix nào:
 
 ```bash
-jq -r '[(.finalUrl // .url | split("/")[2] | sub("^www\\.";"")), .fix] | @tsv' ${CLAUDE_SKILL_DIR}/logs/fix.jsonl | sort | uniq -c
+jq -r '[(.finalUrl // .url | split("/")[2] | sub("^www\\.";"")), .fix] | @tsv' ~/.cache/fetch-page/logs/fix.jsonl | sort | uniq -c
 ```
 
 Không có cảnh báo cũng chưa chắc đúng: `detect` chỉ bắt được những kiểu lỗi đã có trong `PROBLEMS`.
@@ -148,8 +159,8 @@ lỗi chưa sửa được ──► lưu log (tự động) ──► dò nguy�
        └────────────────────── lần fetch sau site đó tự được sửa ◄─────────────────────────┘
 ```
 
-1. **Lưu log.** Skill tự làm việc này: mỗi lỗi chưa sửa được thành một dòng trong `logs/log.jsonl`, HTML
-   của trang nằm trong `logs/page-raw/`. Mỗi dòng trong `log.jsonl` là một việc cần làm.
+1. **Lưu log.** Skill tự làm việc này: mỗi lỗi chưa sửa được thành một dòng trong `<cache>/logs/log.jsonl`,
+   HTML của trang nằm trong `<cache>/logs/page-raw/`. Mỗi dòng trong `log.jsonl` là một việc cần làm.
 2. **Dò nguyên nhân.** Mở lại HTML đã lưu bằng `--html` (không cần fetch lại, trang thật có đổi cũng
    không sao), thêm `--debug`. Tìm một câu của đoạn bị mất trong danh sách khối bị xoá là biết defuddle
    xoá nó ở bước nào, vì selector nào. Rồi xem trong HTML phần tử đó mang dấu hiệu gì (`aria-hidden`,
@@ -197,6 +208,7 @@ Mẹo dò cho những lỗi đã gặp:
 - `detect` của `code bị vẽ thành bảng` cần một ô chứa dãy số dòng từ 2 trở lên. Khối code một dòng không
   bị bắt, nhưng thường vẫn được sửa theo, vì fix sửa mọi khối của plugin đó trên trang.
 - Ngôn ngữ trong fence code là defuddle đoán; HTML không ghi thì có thể đoán sai (Python ra ` ```js `).
-- `buildFrontmatter` được import theo đường dẫn file trong `node_modules/defuddle/dist/` vì package
-  không export nó. Version defuddle ghim ở `0.19.4` trong `package.json`; nâng version thì kiểm tra
+- `libraries.mjs` lấy `buildFrontmatter` theo đường dẫn file trong `node_modules/defuddle/dist/`, vì
+  package không export nó. Version defuddle ghim ở `0.19.4` trong `package.json`. Khi nâng version,
+  người sửa skill chạy `npm install --package-lock-only` để cập nhật `package-lock.json`, rồi kiểm tra
   lại đường dẫn này.

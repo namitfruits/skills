@@ -112,7 +112,8 @@ Mỗi lỗi có một hàm `detect` và một số `fixes`:
 plugin highlight chưa biết: `detect` vẫn thấy bảng số dòng, nhưng chưa có fix cho plugin đó. Một phần
 bài vẫn có ích, và cảnh báo là tín hiệu để bắt đầu vòng lặp cải tiến bên dưới.
 
-**Mọi lỗi đều được ghi lại** trong `logs/` của thư mục skill, mỗi dòng một object phẳng, chỉ append:
+**Mọi lỗi đều được ghi lại** trong `logs/` của thư mục cache (xem
+[Thư viện và log](#thư-viện-và-log)), mỗi dòng một object phẳng, chỉ append:
 
 - `log.jsonl`: lỗi **chưa** sửa được (cảnh báo, trang chặn bot, captcha), mỗi dòng là một việc cần dò. Kèm
   HTML của trang trước mọi fix trong `page-raw/`, mở lại được bằng `--html` mà không cần fetch lại.
@@ -120,6 +121,43 @@ bài vẫn có ích, và cảnh báo là tín hiệu để bắt đầu vòng l�
   fix nào lâu rồi không được dùng tới.
 
 Tách làm hai file để `log.jsonl` chỉ còn những việc phải làm.
+
+## Thư viện và log
+
+Thư mục skill chỉ chứa code. Script không ghi gì vào đó. Hai thứ sinh ra lúc chạy nằm trong thư mục
+cache của skill:
+
+```text
+<cache>/
+  deps/<hash>/      node_modules/ (defuddle, linkedom) và libraries.mjs
+  logs/             log.jsonl, fix.jsonl, page-raw/
+```
+
+`<cache>` là `~/.cache/fetch-page` trên macOS và Linux (theo `$XDG_CACHE_HOME` nếu có), là
+`%LOCALAPPDATA%\fetch-page` trên Windows. Biến `FETCH_PAGE_CACHE` đè lên cả hai.
+
+Lý do của từng chỗ:
+
+- **Thư viện không nằm cạnh code.** Skill có thể được cài vào một thư mục chỉ đọc. Một máy cũng có nhiều
+  bản skill: bản trong repo và bản ở `~/.claude/skills/`. Nếu `node_modules/` nằm cạnh code, thì mỗi bản
+  phải cài riêng, và lần cài lại skill xoá mất thư viện. `curl-fetch.py` đã chạy theo cùng nguyên tắc: uv
+  cài `curl_cffi` vào cache của uv.
+- **Một thư mục cho mỗi bộ version.** `<hash>` lấy từ `package.json`, `package-lock.json` và
+  `libraries.mjs`. Hai bản skill khác version thì dùng hai thư mục, không đè nhau. Version đổi thì lần
+  chạy kế tiếp tự cài thư mục mới.
+- **Script tự cài, agent không cài.** Lần đầu, `cache.mjs` chạy `npm ci` vào một thư mục tạm rồi đổi tên
+  thành `deps/<hash>/`. Đổi tên là một bước, nên lần chạy song song không bao giờ đọc phải bản cài dở.
+  SKILL.md không có bước cài, agent chỉ gọi `fetch-page.mjs`.
+- **Code import thư viện qua `libraries.mjs`.** File này được chép vào `deps/<hash>/`, cạnh
+  `node_modules/`. Node tìm thư viện từ vị trí file đang import, nên `fetch-page.mjs` không phải tự ghép
+  đường dẫn vào từng package.
+- **Không gói thư viện thành một file commit vào repo.** Gói như vậy thì không cần cài, nhưng repo phải
+  chứa một file build và mỗi lần nâng defuddle phải build lại. Cài vào cache chỉ cần `package-lock.json`.
+- **Log nằm cùng cache.** Log đi theo người dùng, không theo bản skill: project nào gọi skill cũng ghi về
+  một chỗ, và cài lại skill không mất log. Trên macOS, các công cụ dọn dung lượng nhắm vào
+  `~/Library/Caches`, không nhắm vào `~/.cache`.
+
+Ngoài phạm vi: dọn các thư mục `deps/<hash>/` cũ. Mỗi thư mục khoảng 20 MB, người dùng tự xoá khi cần.
 
 ## Vòng lặp cải tiến
 
@@ -132,7 +170,7 @@ flowchart TB
   subgraph FETCH["`**Mỗi lần fetch** — skill tự làm`"]
     F{{"Fetch<br/>một trang"}}
   end
-  subgraph LOGS["`**logs/** — trong thư mục skill`"]
+  subgraph LOGS["`**logs/** — trong thư mục cache`"]
     L1[("log.jsonl<br/>mỗi lỗi một dòng")]
     L2[("page-raw/<br/>HTML của trang")]
   end
