@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Viết doc kế hoạch triển khai (plan doc) cho một feature — trình bày trong chat trước, chốt ID công việc, dựng file theo khung cố định 7 section (Problem · Goal · Mental model · Probe · Decisions · Design · Phases — Probe optional) — §1–§3 viết bằng chữ thường cho người chưa mở repo, §3 có sơ đồ — với ký hiệu 🤖/👤, rồi tick tới đâu làm tới đó, phase cuối nghiệm thu lại từng bullet §2. Dùng khi user nói "lập kế hoạch", "viết plan cho X", "lưu lại plan", "tạo doc plan", "thiết kế X trước khi code", hoặc khi một yêu cầu đủ lớn để cần plan trước khi sửa code. Đọc convention của project (CLAUDE.md / AGENTS.md / thư mục docs) để lấy **binding** — thư mục, hệ ID, doc nguồn, lệnh kiểm — còn **hình dạng doc thì theo skill này**. Kèm `template.md` (copy ra rồi điền) và `verify.py` — lint khung section, sợi dây `P → D → DS → phase`, phủ `DS`, tick/status, ô duyệt, phase nghiệm thu.
+description: Viết doc kế hoạch triển khai (plan doc) cho một feature — trình bày trong chat trước, chốt ID công việc, dựng file theo khung cố định 7 section (Problem · Goal · Mental model · Probe · Decisions · Design · Phases — không có probe thì §4 vẫn có, ghi lý do) — §1–§3 viết bằng chữ thường cho người chưa mở repo, §3 có sơ đồ — với ký hiệu 🤖/👤, rồi tick tới đâu làm tới đó, phase cuối nghiệm thu lại từng bullet §2. Dùng khi user nói "lập kế hoạch", "viết plan cho X", "lưu lại plan", "tạo doc plan", "thiết kế X trước khi code", hoặc khi một yêu cầu đủ lớn để cần plan trước khi sửa code. Đọc convention của project (CLAUDE.md / AGENTS.md / thư mục docs) để lấy **binding** — thư mục, hệ ID, doc nguồn, lệnh kiểm — còn **hình dạng doc thì theo skill này**. Kèm `template.md` (copy ra rồi điền) và `verify.py` — lint khung section, sợi dây `P → D → DS → phase`, phủ `DS`, tick/status, ô duyệt, phase nghiệm thu.
 ---
 
 # Viết doc plan
@@ -60,7 +60,7 @@ skill này, đừng giữ hai bản luật.
    - Ô `- [ ] 👤 plan này được duyệt` đứng **ngay dưới Legend §7, ngoài mọi phase** — nó chặn **cả §7**:
      chưa tick thì không phase nào được bắt đầu.
    - **Phase 0 = "ghi doc nguồn"**, chỉ có khi bước 0 tìm ra doc nguồn. Không có ⇒ **bỏ hẳn phase 0**,
-     để trống số 0 (như §4 vắng thì bỏ hẳn số 4), plan mở màn bằng Phase 1.
+     để trống số 0, plan mở màn bằng Phase 1.
 3. **Chốt ID công việc** plan này phủ. Chưa có ID ⇒ dừng, thêm vào backlog trước.
 4. **Tạo file bằng cách copy [`template.md`](template.md)** ra đường dẫn theo binding bước 0, rồi điền
    — front matter `type: plan` + `implements: [...]`.
@@ -101,8 +101,10 @@ skill này, đừng giữ hai bản luật.
     - Item không làm được ⇒ để `[ ]` + một dòng lý do ngay dưới (chặn ở đâu, phase sau có bị chặn theo
       không). **Không xoá** — xoá là mất dấu vết phần chưa đạt.
 11. **Heading `##` đánh số cứng 1–7** ⇒ `§5` luôn là Decisions, `§7` luôn là Phases, trích chéo liên doc
-    không trượt. Bắt buộc đủ 6 section; **`§4 Probe` là section duy nhất được vắng** — vắng thì bỏ hẳn
-    heading, không section nào được dồn lên chiếm số 4.
+    không trượt. Bắt buộc đủ 7 section, **kể cả `§4 Probe`**. Plan không có probe thì §4 vẫn giữ heading,
+    ghi "Plan này không có probe" rồi liệt kê các câu hỏi khả thi đã xét, mỗi câu một dòng lý do không
+    cần probe (§"§4 Probe"). Người duyệt thấy được câu hỏi nào đã được cân nhắc, thay vì phải đoán agent
+    quên hay đã xét.
 12. **Lead-in chỉ viết khi có quan hệ với plan khác**, dùng đúng 3 nhãn đóng (§Lead-in).
 13. **Mỗi quyết định có ID `D0`…`Dn` và ≤5 dòng.** Dài hơn ⇒ chi tiết xuống §6, và `D` **trỏ bằng ID**:
     `→ DS4`, không viết "xem phần thiết kế bên dưới".
@@ -116,7 +118,7 @@ skill này, đừng giữ hai bản luật.
     status — dấu vết nằm ở `supersedes` + lead-in `**Lật:**` của plan mới.
 16. **Khả thi kỹ thuật còn là câu hỏi ⇒ probe trước, quyết sau.** Kết quả thăm dò có thể lật một `D` ⇒
     chạy **trước khi viết plan**, ghi vào `§4` với ID `P1`…`Pn`. Duyệt plan mà nền của nó chưa biết đúng
-    sai là duyệt giả định. Không có câu hỏi kiểu đó ⇒ **bỏ hẳn §4** (luật 11). Hình dạng block và dây nối
+    sai là duyệt giả định. Không có câu hỏi kiểu đó ⇒ §4 ghi "Plan này không có probe" kèm lý do (luật 11). Hình dạng block và dây nối
     `P`↔`D`: xem §"§4 Probe".
 17. **Phase phải phủ hết §6** (chỉ §6 — xem vế cuối). Mỗi phase khai dòng `Cover:` ngay dưới Goal, liệt kê
     `DS` mà phase **hoàn thành**; làm dở ghi `DS3 (một phần)`. Ba phép kiểm chéo:
@@ -205,7 +207,7 @@ skill này, đừng giữ hai bản luật.
       `key: value`, `{…}`) hoặc trỏ `P`/`D`/`DS`, và khi §3 không có hình. Lint chỉ bắt được tên code —
       câu tối nghĩa vẫn phải tự đọc.
 
-## Khung cố định — 7 section (§4 optional), không thêm không bớt
+## Khung cố định — 7 section, không thêm không bớt
 
 | §   | Tên              | Vai                                                                    |
 | --- | ---------------- | ---------------------------------------------------------------------- |
@@ -213,7 +215,7 @@ skill này, đừng giữ hai bản luật.
 | 2   | **Goal**         | trạng thái quan sát được sau khi xong + Ngoài scope                    |
 | 3   | **Mental model** | **bây giờ chạy thế nào** · **sau plan chạy thế nào** (cùng đường, chỉ chỗ đổi) · hình · hành vi đổi ra sao (`BH1`…`BHn`) · không đụng |
 | —   | `---`            | ngăn phần người đọc (1–3, luật 23) với phần người làm (4–7)            |
-| 4   | **Probe** _(optional)_ | `### P1`…`Pn` — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5) |
+| 4   | **Probe**        | `### P1`…`Pn` — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
 | 5   | **Decisions**    | `D0`…`Dn`, mỗi D ≤5 dòng, heading ghi 🤖/👤 ai quyết — **cái được duyệt, cái plan sau lật** |
 | 6   | **Design**       | `DS1`…`DSn` append-only — contract đối chiếu được; **số & tên tùy bài toán**  |
 | 7   | **Phases**       | Legend → ô duyệt → `### Phase 0…n` (Goal · **Cover** · Actions · Gate); phase 0 optional, phase cuối là nghiệm thu |
@@ -279,10 +281,25 @@ thêm `node D` vào ô chỉ làm bảng khó đọc mà không mua được gì
 **Cái linter không kiểm được:** hành vi trong bảng có khớp logic trên hình không. Nó so được node và
 hướng của hai hình, không biết `409` trên hình với "chặn tạo trùng" trong bảng là một chuyện.
 
-## §4 Probe — optional, chỉ khi khả thi kỹ thuật còn là câu hỏi
+## §4 Probe — luôn có, kể cả khi không probe
 
 Probe = **thăm dò để biết thiết kế có đứng được không**, chạy trước khi chốt `D` (luật 16). Câu trả lời
-đã có sẵn từ doc/kinh nghiệm ⇒ không probe, **bỏ hẳn §4**.
+đã có sẵn từ doc/kinh nghiệm ⇒ không probe, nhưng **§4 vẫn ghi lý do**:
+
+```markdown
+## 4. Probe
+
+Plan này không có probe. Không còn câu hỏi khả thi nào có thể lật một quyết định ở §5:
+
+- Pooler có giữ `LISTEN/NOTIFY` 30′ không: plan 012 đã đo, rớt 0/200 (D2).
+- Thư viện X có chạy trên runtime Y không: câu trả lời chỉ đổi cách test, không đổi thiết kế.
+```
+
+- Mỗi dòng là **một câu hỏi đã xét + vì sao không cần probe**: đã có kết quả ở đâu, docs nói gì, hay
+  câu trả lời không đổi được `D` nào. Được trỏ `D` ở đây — đây là lời giải thích, không phải block `P`.
+- Không nghĩ ra câu hỏi nào để xét ⇒ vẫn ghi một dòng nói vì sao, ví dụ "mọi thứ plan dùng đã chạy
+  trên prod ở plan 008". §4 trống trơn là không nói gì với người duyệt.
+- Plan có cả `P` lẫn câu hỏi đã gạt đi ⇒ block `P` trước, danh sách lý do sau.
 
 Mỗi thăm dò một block `### P<n>`, cùng hình dạng với `D` và `DS`: **hỏi gì · biết để làm gì · chạy lại
 thế nào · ra số gì**.

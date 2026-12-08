@@ -16,12 +16,12 @@ import re
 import sys
 from pathlib import Path
 
-# Khung cố định — luật 11. §4 Probe là section duy nhất được vắng (luật 16).
+# Khung cố định — luật 11. Đủ 7 section, kể cả §4 Probe: không có probe thì §4 ghi lý do (luật 11, 16).
 SECTIONS = [
     (1, "Problem", True),
     (2, "Goal", True),
     (3, "Mental model", True),
-    (4, "Probe", False),
+    (4, "Probe", True),
     (5, "Decisions", True),
     (6, "Design", True),
     (7, "Phases", True),
@@ -264,7 +264,14 @@ def lint(text, path=None):
 
     # --- §4 Probe (mỗi `P` một block, cùng hình dạng `D`/`DS`)
     probes, probe_pending = {}, []
-    for pb in blocks(sec.get(4, ("", []))[1], "P"):
+    p_blocks = blocks(sec.get(4, ("", []))[1], "P")
+    if 4 in sec and not p_blocks:
+        body4 = sec[4][1]
+        if not any("không có probe" in ln.lower() for ln in body4):
+            err.append("§4 không có block `P` nào mà cũng không ghi \"Plan này không có probe\" (luật 11)")
+        elif not any(re.match(r"^\s*-\s+\S", ln) for ln in body4):
+            err.append("§4 ghi không có probe nhưng không liệt kê câu hỏi nào đã xét kèm lý do (luật 11)")
+    for pb in p_blocks:
         pid, body = pb["id"], "\n".join(pb["lines"])
         probes[pid] = body
         for lab in ("**Biết để làm gì:**", "**Cách chạy lại:**", "**Kết quả:**"):

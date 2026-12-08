@@ -70,7 +70,8 @@ append-only như `D`/`DS` (luật 14):
 
 ## 4. Probe
 
-_(optional — bỏ hẳn section này nếu khả thi kỹ thuật không phải câu hỏi; không section nào dồn lên số 4)_
+_(luôn có — luật 11. Không có probe thì xoá các block `P` bên dưới, thay bằng:_
+_"Plan này không có probe. Không còn câu hỏi khả thi nào có thể lật một quyết định ở §5:" rồi mỗi câu hỏi đã xét một dòng lý do)_
 
 ### P1 — <câu hỏi chưa biết, trả được bằng có/không hoặc bằng số>
 
