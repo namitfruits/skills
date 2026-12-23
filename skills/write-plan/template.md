@@ -70,15 +70,21 @@ _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể l�
 ### P1 — <câu hỏi chưa biết, trả được bằng có/không hoặc bằng số>
 
 **Biết để làm gì:** <kết quả này đổi cái gì — tả ngã ba đường, đừng chép tên `D` nào>
+
 **Cách chạy lại:** `cd .probes/p<N>-<slug> && <lệnh>` — đủ để người khác chạy lại; probe chỉ là một lệnh thì ghi thẳng lệnh
+
 **Kết quả:** **<có · không · con số>** — <ngày YYYY-MM-DD, phiên bản, link thư mục probe nếu có>
+
+- <một điều đo được, hay một điều chưa đo — mỗi ý một dòng. So sánh nhiều trường hợp thì thay bằng bảng. Không có gì thêm thì bỏ>
 
 _(Nhiều câu hỏi cùng đầu vào, cùng cách chạy thì là **một** `P`: `**Cách chạy lại:**` để chung dưới heading, mỗi câu là một mục con `#### P2a — <câu hỏi>` có đủ `**Biết để làm gì:**` và `**Kết quả:**`. Mẫu: §"Nhiều câu hỏi, một probe" trong SKILL.md)_
 
 ### P2 — <câu hỏi>
 
 **Biết để làm gì:** <kết quả này đổi cái gì>
+
 **Cách chạy lại:** `<lệnh sẽ chạy>`
+
 **Kết quả:** <trước khi chạy ghi `**chưa chạy**`; chạy xong thay bằng câu trả lời, ngày, phiên bản>
 
 ## 5. Decisions

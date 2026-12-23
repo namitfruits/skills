@@ -38,6 +38,7 @@ H3 = re.compile(r"^### (~~)?(DS|Phase|D|P)\s*(\d+)(~~)?\b(.*)$")
 D_REF = re.compile(r"\(D(\d+)\)")
 DS_REF = re.compile(r"\bDS(\d+)\b")
 P_REF = re.compile(r"\bP(\d+)([a-z])?\b")  # `P2` là cả probe, `P2b` là một câu con
+P_PART = re.compile(r"^\*\*(?:Biết để làm gì|Cách chạy lại|Kết quả):\*\*")
 SUBQ = re.compile(r"^#### (~~)?P(\d+)([a-z])(?:~~)?\b")
 BH_REF = re.compile(r"\bBH(\d+)\b")
 BH_ROW = re.compile(r"^\|\s*`?BH(\d+)`?\s*\|")
@@ -336,6 +337,12 @@ def lint(text, path=None):
                         f"viết một chiều ở phía `D` (`**Lý do:** dựa vào P{pid}`), luật 16")
         if pb["dropped"]:
             continue
+        # Markdown gộp hai dòng sát nhau thành một đoạn, nên mỗi phần phải đứng sau một dòng trống hay heading
+        for name, text in ([(f"P{pid}", head)] + asks if parts else asks):
+            rows = text.splitlines()
+            glued = [m[0] for prev, ln in zip(rows, rows[1:]) if (m := P_PART.match(ln)) and prev.strip() and not prev.startswith("#")]
+            if glued:
+                warn.append(f"{name}: {' · '.join(f'`{g}`' for g in glued)} dính vào dòng trên — thêm dòng trống ở trước (luật 16)")
         # Kết quả nằm ngay trong plan: câu trả lời + ngày, không chỉ một cái link
         for name, text in asks:
             got = text.split("**Kết quả:**", 1)[1].strip() if "**Kết quả:**" in text else ""
@@ -348,6 +355,11 @@ def lint(text, path=None):
             said = re.sub(r"\[[^\]]*\]\([^)]*\)|`[^`]*`|https?://\S+|\d{4}-\d{2}-\d{2}", "", got)
             if len(re.findall(r"\w+", re.sub(r"(?i)\b(?:xem|chi tiết|kết quả|ở|tại|trong)\b", "", said))) < 1:
                 warn.append(f"{name}: kết quả chỉ có link — ghi câu trả lời ngay trong plan (luật 16)")
+            # Câu trả lời đứng một mình ở dòng đầu; list hay bảng ngay dưới nó không tính
+            lead = re.split(r"\n(?=\s*(?:[-*|]|\d+\.)\s)", got, maxsplit=1)[0]
+            if re.search(r"[.!?]\**\s+\S", re.sub(r"`[^`]*`", "x", lead)):
+                warn.append(f"{name}: dòng `**Kết quả:**` dồn nhiều câu — chỉ để câu trả lời, ngày, phiên bản; "
+                            f"chi tiết xuống gạch đầu dòng hay bảng (luật 16)")
     is_template = path and Path(path).resolve() == Path(__file__).with_name("template.md").resolve()
     if status == "probing":
         if not p_blocks:

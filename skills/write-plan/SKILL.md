@@ -430,9 +430,22 @@ thế nào · ra số gì**.
 ### P1 — Pooler có giữ được `LISTEN/NOTIFY` 30′ không?
 
 **Biết để làm gì:** rớt thì cả hướng realtime sập, phải quay về polling — thêm một job định kỳ
+
 **Cách chạy lại:** `cd .probes/p1-notify-pooler && npm start`, 200 event
-**Kết quả:** rớt 3/200 sau 6′ — 2026-09-04, pg15.4
+
+**Kết quả:** **không**, rớt 3/200 sau 6′ — 2026-09-04, pg15.4
+
+- Cả ba event rớt ở lúc pooler đổi kết nối.
+- Nối thẳng vào Postgres thì không rớt event nào.
+- Chưa đo với hơn một client.
 ```
+
+- **Dòng trống giữa các phần.** Markdown gộp hai dòng sát nhau thành một đoạn, nên thiếu dòng trống thì lý do và kết
+  quả dính liền khi hiển thị.
+- **Dòng `**Kết quả:**` chỉ là câu trả lời, ngày và phiên bản.** Chi tiết nằm ở gạch đầu dòng bên dưới, mỗi ý một
+  dòng, kể cả điều chưa đo.
+- Khi kết quả so sánh nhiều trường hợp theo cùng các tiêu chí, ví dụ status và mã lỗi của từng loại token, thì chi
+  tiết là một bảng.
 
 ### Nhiều câu hỏi, một probe
 
@@ -448,11 +461,13 @@ mục con có chữ cái, và mang đủ bộ ba: **câu hỏi · biết để l
 #### P2a — Key đó có tạo và hoàn được giao dịch thử không?
 
 **Biết để làm gì:** không hoàn được thì app cần thêm key thứ hai cho việc hoàn tiền
+
 **Kết quả:** **có**, hoàn trong 2 giây — 2026-09-04, API v3
 
 #### P2b — Lỗi trả về có phân biệt được key sai với key thiếu quyền không?
 
 **Biết để làm gì:** không phân biệt được thì màn cài đặt chỉ có một câu lỗi chung
+
 **Kết quả:** **chưa chạy**
 ```
 
@@ -699,7 +714,7 @@ python3 .claude/skills/write-plan/verify.py .docs/042-slug.md   # exit 1 nếu c
 | Mức       | Bắt gì                                                                                                                                                                                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **ERROR** | khung section thiếu · sai tên · sai thứ tự · `Cover:` / `(D<n>)` / `→ DS<n>` / `dựa vào P<n>` trỏ vào ID không tồn tại hoặc đã gạch · `DS` không phase nào nhận trọn (hoặc ≥2 phase cùng nhận) · phase không cover `DS` nào (trừ phase 0 và phase nghiệm thu) · phase thiếu Actions/Gate · §7 thiếu ô `👤 plan này được duyệt` ngoài mọi phase · phase cuối không phải nghiệm thu · `status: approved`/`done` mà còn dòng bê nguyên chỗ trống của `template.md` · Gate trích `BH<n>` không có trong bảng §3 · `P` không `D` nào nhắc tới · tổng quan ghi `DS` không tồn tại hoặc đã gạch · `status: done` mà còn `[ ]` · `status: approved` mà ô duyệt chưa tick · `P` **chưa chạy** hay thiếu kết quả mà `status` không phải `probing` · `status: probing` mà không có `P` nào |
-| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §6 có từ 3 `DS` mà không có `Tổng quan thiết kế`, hay tổng quan không có hình · `DS` không nối với `D` nào · `DS` không có mặt trong tổng quan · hộp mới hay bị sửa trong tổng quan không ghi `DS` · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · hai hình cùng bộ hộp mà không hộp nào được đánh dấu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · kết quả của `P` không có ngày, hay chỉ có link · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
+| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §6 có từ 3 `DS` mà không có `Tổng quan thiết kế`, hay tổng quan không có hình · `DS` không nối với `D` nào · `DS` không có mặt trong tổng quan · hộp mới hay bị sửa trong tổng quan không ghi `DS` · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · hai hình cùng bộ hộp mà không hộp nào được đánh dấu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · kết quả của `P` không có ngày, hay chỉ có link · hai phần của `P` dính nhau vì thiếu dòng trống · dòng `**Kết quả:**` dồn nhiều câu · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
 | **INFO**  | bảng phủ `DS → phase` · `P` chưa chạy thì `D` nào chưa có nền · `D` không action nào trích — **không phải lỗi** (luật 17)                                                                                                                                                                                     |
 
 **Có ERROR thì làm gì** — `verify.py` không tự sửa doc (`--fix` sẽ luôn đoán sai, vì mỗi ERROR có ít nhất
