@@ -135,7 +135,8 @@ skill này, đừng giữ hai bản luật.
     status — dấu vết nằm ở `supersedes` + lead-in `**Lật:**` của plan mới.
 16. **Khả thi kỹ thuật còn là câu hỏi ⇒ probe trước, quyết sau, và plan viết làm hai lượt.** Dấu hiệu cần
     probe: câu trả lời có thể lật một quyết định.
-    - **Lượt 1:** viết §1–§4, `status: probing`. §4 có mỗi câu hỏi một block `P`, kết quả ghi **chưa chạy**.
+    - **Lượt 1:** viết §1–§4, `status: probing`. §4 có mỗi probe một block `P`, kết quả ghi **chưa chạy**.
+      Nhiều câu hỏi chung cách làm là một probe, mỗi câu một chữ cái: `P1a`, `P1b`.
       File dừng ở đó, không có heading §5–§7, vì quyết định lúc này là đoán.
     - **Chạy probe**, rồi ghi kết quả vào chính block `P` đó trong plan.
     - **Lượt 2:** mọi `P` có kết quả thì báo user kết quả và hướng nó dẫn tới, rồi viết §5–§7 và đổi `status`
@@ -239,7 +240,7 @@ skill này, đừng giữ hai bản luật.
 | 2   | **Goal**         | trạng thái quan sát được sau khi xong + Ngoài scope                    |
 | 3   | **Mental model** | **bây giờ chạy thế nào** · **sau plan chạy thế nào** (cùng đường, chỉ chỗ đổi) · hình · hành vi đổi ra sao (`BH1`…`BHn`) · không đụng |
 | —   | `---`            | ngăn phần người đọc (1–3, luật 23) với phần người làm (4–7)            |
-| 4   | **Probe**        | `### P<n>`, số dùng chung cả project — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
+| 4   | **Probe**        | `### P<n>`, số dùng chung cả project — heading = câu hỏi, nhiều câu chung cách làm thì chia mục con `#### P<n>a`, `#### P<n>b`; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
 | 5   | **Decisions**    | `D0`…`Dn`, mỗi D ≤5 dòng, heading ghi 🤖/👤 ai quyết — **cái được duyệt, cái plan sau lật** |
 | 6   | **Design**       | `Tổng quan thiết kế` (sơ đồ kiến trúc mức C2, đặt lên hệ thống đang có) · `DS1`…`DSn` append-only — contract đối chiếu được; **số & tên tùy bài toán** |
 | 7   | **Phases**       | Legend → ô duyệt → `### Phase 0…n` (Goal · **Cover** · Actions · Gate); phase 0 optional, phase cuối là nghiệm thu |
@@ -395,7 +396,7 @@ Plan này không có probe. Không còn câu hỏi khả thi nào có thể lậ
 | --- | --- | --- |
 | 1. Bàn với user | tìm câu hỏi mà câu trả lời lật được một quyết định. Không có câu nào thì viết luôn §1–§7 | `draft` |
 | 2. Lượt 1 | viết §1–§4, đưa user xem Problem, Goal và danh sách câu hỏi. Probe tốn tiền hay tạo tài nguyên thì xin phép | `probing` |
-| 3. Chạy | chạy từng `P`, ghi kết quả vào plan ngay khi có, không dồn tới cuối | `probing` |
+| 3. Chạy | chạy từng `P`, một lần chạy trả lời mọi câu con của nó, ghi kết quả vào plan ngay khi có, không dồn tới cuối | `probing` |
 | 4. Báo kết quả | nói câu trả lời của từng `P` và hướng nó dẫn tới. Có nhiều hướng thì user chọn | `probing` |
 | 5. Lượt 2 | viết §5–§7. `D` dựa vào probe thì ghi `dựa vào P<n>` | `draft` |
 
@@ -433,6 +434,39 @@ thế nào · ra số gì**.
 **Kết quả:** rớt 3/200 sau 6′ — 2026-09-04, pg15.4
 ```
 
+### Nhiều câu hỏi, một probe
+
+**Probe là một cách làm, không phải một câu hỏi.** Khi nhiều câu hỏi cần cùng đầu vào và cùng cách chạy, ví dụ cùng
+một token của một dịch vụ, thì chúng là **một** `P`: một số, một thư mục, một lần chạy trả lời hết. Mỗi câu hỏi là một
+mục con có chữ cái, và mang đủ bộ ba: **câu hỏi · biết để làm gì · kết quả**.
+
+```markdown
+### P2 — Một API key của cổng thanh toán có đủ cho mọi việc app cần không?
+
+**Cách chạy lại:** `cd .probes/p2-payment-key && npm start`
+
+#### P2a — Key đó có tạo và hoàn được giao dịch thử không?
+
+**Biết để làm gì:** không hoàn được thì app cần thêm key thứ hai cho việc hoàn tiền
+**Kết quả:** **có**, hoàn trong 2 giây — 2026-09-04, API v3
+
+#### P2b — Lỗi trả về có phân biệt được key sai với key thiếu quyền không?
+
+**Biết để làm gì:** không phân biệt được thì màn cài đặt chỉ có một câu lỗi chung
+**Kết quả:** **chưa chạy**
+```
+
+- **Bộ ba đi liền nhau.** Không gom mọi câu hỏi vào một danh sách, mọi lý do vào danh sách thứ hai, mọi kết quả vào
+  danh sách thứ ba: người đọc phải dò chữ cái qua ba chỗ mới hiểu một câu.
+- Phần chung chỉ có heading của `P` và `**Cách chạy lại:**`. Câu nào có cách đọc kết quả riêng thì ghi trong mục con.
+- **Tách thành `P` riêng khi cách làm khác nhau**: khác dịch vụ, khác đầu vào, khác môi trường chạy, hay câu này phải
+  có kết quả rồi mới biết hỏi câu kia thế nào.
+- Heading của `P` là câu hỏi chung mà các câu con cộng lại trả lời được. Không viết nổi câu đó thì các câu không thuộc
+  cùng một probe.
+- **`D` trỏ thẳng tới câu nó dựa vào**: `dựa vào P2b`. Trỏ `P2` trơn nghĩa là dựa vào mọi câu của probe.
+- Còn một câu chưa chạy thì cả plan vẫn ở `probing`.
+- Chữ cái append-only như ID: câu mới lấy chữ kế tiếp, câu bỏ đi thì gạch `#### ~~P2a~~ — …`.
+
 ### Dây nối `P`↔`D` — viết một chiều, ở phía `D`
 
 `P` có trước (bằng chứng), `D` có sau (dựng trên bằng chứng), nên dây nối nằm ở §5:
@@ -449,10 +483,10 @@ chỗ người đọc gặp nó trước khi §5 định nghĩa.
 
 ### Luật viết từng `P`
 
-- **Câu hỏi phải trả được bằng có/không hoặc bằng số.** "Tìm hiểu về queue" không phải câu hỏi.
+- **Câu hỏi phải trả được bằng có/không hoặc bằng số**, kể cả từng câu con. "Tìm hiểu về queue" không phải câu hỏi.
 - **`**Biết để làm gì:**` tả *ngã ba đường*, không nhắc `D` nào** — `P` ghi lúc **chưa biết**, `D` ghi
   **đã chọn nhánh nào**. Viết không nổi câu "kết quả đổi cái gì" ⇒ probe thừa, cắt.
-- **Mỗi `P` phải có ít nhất một `D` nhắc tới** — không ai dùng thì là probe thừa, cắt. Kiểm từ phía
+- **Mỗi `P`, và mỗi câu con, phải có ít nhất một `D` nhắc tới** — không ai dùng thì là probe thừa, cắt. Kiểm từ phía
   người tiêu thụ, cùng cách `DS` phải có phase cover và `BH` phải có Gate nhắc.
 - **`**Cách chạy lại:**` ghi đủ để người khác chạy lại** (script · lệnh · commit), không phải "đã thử
   tay thấy được". Probe không chạy lại được thì kết quả của nó không phải bằng chứng.
@@ -699,6 +733,7 @@ doc, không nằm trong doc, nên không grep ra được.
 | Copy hình dạng doc từ plan cũ của project                       | bước 0 — plan cũ chỉ cho **binding**; nó thường là fork cũ của skill này |
 | Ghi vào doc nguồn ngay khi vừa có ý tưởng                       | luật 2 — gate `👤 plan được duyệt` của phase 0                    |
 | Probe chạy rồi nhưng chỉ kể trong chat, doc không có số         | luật 16 — mỗi `P` một dòng §4: cách chạy lại + kết quả + ngày · version |
+| Nhiều `P` cùng đầu vào, cùng cách chạy, chỉ khác câu hỏi        | §"Nhiều câu hỏi, một probe" — gộp thành một `P`, mỗi câu một chữ cái    |
 | Đánh "xong" khi mới viết xong, chưa chạy                        | luật 10 — chỉ tick khi **chạy được và có bằng chứng** cạnh ô tick |
 | Xoá dòng cũ trong backlog khi bỏ scope                          | luật 9 + 14 — backlog trỏ ngược lại; ID append-only, đánh dấu bỏ chứ không xoá |
 | Thêm tầng trừu tượng / config / chỗ cắm "cho sau này" mà §2 không đòi | luật 20 — `D` phải nói vì sao cách thẳng tay không đủ; ≥2 ca thật mới tổng quát hoá |

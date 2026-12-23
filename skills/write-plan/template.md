@@ -73,6 +73,8 @@ _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể l�
 **Cách chạy lại:** `cd .probes/p<N>-<slug> && <lệnh>` — đủ để người khác chạy lại; probe chỉ là một lệnh thì ghi thẳng lệnh
 **Kết quả:** **<có · không · con số>** — <ngày YYYY-MM-DD, phiên bản, link thư mục probe nếu có>
 
+_(Nhiều câu hỏi cùng đầu vào, cùng cách chạy thì là **một** `P`: `**Cách chạy lại:**` để chung dưới heading, mỗi câu là một mục con `#### P2a — <câu hỏi>` có đủ `**Biết để làm gì:**` và `**Kết quả:**`. Mẫu: §"Nhiều câu hỏi, một probe" trong SKILL.md)_
+
 ### P2 — <câu hỏi>
 
 **Biết để làm gì:** <kết quả này đổi cái gì>

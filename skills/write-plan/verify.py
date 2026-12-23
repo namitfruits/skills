@@ -37,7 +37,8 @@ H2 = re.compile(r"^## (\d)\.\s+(.+?)\s*$")
 H3 = re.compile(r"^### (~~)?(DS|Phase|D|P)\s*(\d+)(~~)?\b(.*)$")
 D_REF = re.compile(r"\(D(\d+)\)")
 DS_REF = re.compile(r"\bDS(\d+)\b")
-P_REF = re.compile(r"\bP(\d+)\b")
+P_REF = re.compile(r"\bP(\d+)([a-z])?\b")  # `P2` là cả probe, `P2b` là một câu con
+SUBQ = re.compile(r"^#### (~~)?P(\d+)([a-z])(?:~~)?\b")
 BH_REF = re.compile(r"\bBH(\d+)\b")
 BH_ROW = re.compile(r"^\|\s*`?BH(\d+)`?\s*\|")
 ITEM = re.compile(r"^\s*-\s*\[( |x)\]\s*(.*)$")
@@ -285,12 +286,12 @@ def lint(text, path=None):
 
     # --- §5 Decisions (parse trước: §4 kiểm phủ `P` từ phía `D` nhắc nó)
     decisions = {d["id"]: d for d in blocks(sec.get(5, ("", []))[1], "D")}
-    cited_p = {}
+    cited_p, cited_sub = {}, {}  # cited_sub: chữ cái được nhắc, "" là nhắc cả probe
     designs = {d["id"]: d for d in blocks(sec.get(6, ("", []))[1], "DS")}
     _decisions_ids = set(decisions)
 
     # --- §4 Probe (mỗi `P` một block, cùng hình dạng `D`/`DS`)
-    probes, probe_pending = {}, []
+    probes, probe_pending, subs, gone_sub = {}, [], {}, set()
     p_blocks = blocks(sec.get(4, ("", []))[1], "P")
     if 4 in sec and not p_blocks:
         body4 = sec[4][1]
@@ -301,9 +302,34 @@ def lint(text, path=None):
     for pb in p_blocks:
         pid, body = pb["id"], "\n".join(pb["lines"])
         probes[pid] = body
-        for lab in ("**Biết để làm gì:**", "**Cách chạy lại:**", "**Kết quả:**"):
-            if lab not in body:
-                warn.append(f"P{pid} thiếu dòng `{lab}` (luật 16)")
+        # Nhiều câu hỏi: `#### P2a — …`, mỗi câu mang đủ lý do và kết quả; cách chạy để chung ở trên
+        head, *parts = re.split(r"^(?=#### )", body, flags=re.M)
+        asks = []  # (nhãn, thân) của từng câu phải có kết quả
+        subs[pid] = []
+        for part in parts:
+            m = SUBQ.match(part)
+            if not m:
+                warn.append(f"P{pid}: mục con `{part.splitlines()[0]}` không có dạng `#### P{pid}a — <câu hỏi>` (luật 16)")
+                continue
+            if int(m[2]) != int(pid):
+                err.append(f"P{pid} chứa câu con `P{m[2]}{m[3]}` — câu con mang số của chính probe đó (luật 16)")
+                continue
+            if m[3] in subs[pid]:
+                err.append(f"`P{pid}{m[3]}` khai hai lần — chữ cái append-only (luật 14)")
+                continue
+            subs[pid].append(m[3])
+            if m[1]:
+                gone_sub.add((pid, m[3]))
+            else:
+                asks.append((f"P{pid}{m[3]}", part))
+        need = [(f"P{pid}", head if parts else body, "**Cách chạy lại:**")]
+        for lab in ("**Biết để làm gì:**", "**Kết quả:**"):
+            need += [(name, text, lab) for name, text in (asks if parts else [(f"P{pid}", body)])]
+        for name, text, lab in need:
+            if lab not in text:
+                warn.append(f"{name} thiếu dòng `{lab}` (luật 16)")
+        if not parts:
+            asks = [(f"P{pid}", body)]
         back = sorted({int(d) for d in re.findall(r"\bD(\d+)\b", pb["title"] + body)})
         if back:
             warn.append(f"P{pid} trỏ ngược về {' · '.join('D%d' % d for d in back)} — dây nối `P`↔`D` "
@@ -311,16 +337,17 @@ def lint(text, path=None):
         if pb["dropped"]:
             continue
         # Kết quả nằm ngay trong plan: câu trả lời + ngày, không chỉ một cái link
-        got = body.split("**Kết quả:**", 1)[1].strip() if "**Kết quả:**" in body else ""
-        got = re.split(r"\n\s*\n", got, maxsplit=1)[0]  # đoạn kết quả, không lấy phần viết sau dòng trống
-        if not got or re.match(r"\W*(?:chưa chạy|<)", got):
-            probe_pending.append(pid)
-            continue
-        if not re.search(r"\d{4}-\d{2}-\d{2}", got):
-            warn.append(f"P{pid}: kết quả không có ngày (luật 16)")
-        said = re.sub(r"\[[^\]]*\]\([^)]*\)|`[^`]*`|https?://\S+|\d{4}-\d{2}-\d{2}", "", got)
-        if len(re.findall(r"\w+", re.sub(r"(?i)\b(?:xem|chi tiết|kết quả|ở|tại|trong)\b", "", said))) < 1:
-            warn.append(f"P{pid}: kết quả chỉ có link — ghi câu trả lời ngay trong plan (luật 16)")
+        for name, text in asks:
+            got = text.split("**Kết quả:**", 1)[1].strip() if "**Kết quả:**" in text else ""
+            got = re.split(r"\n\s*\n", got, maxsplit=1)[0]  # đoạn kết quả, không lấy phần viết sau dòng trống
+            if not got or re.match(r"\W*(?:chưa chạy|<)", got):
+                probe_pending.append(name)
+                continue
+            if not re.search(r"\d{4}-\d{2}-\d{2}", got):
+                warn.append(f"{name}: kết quả không có ngày (luật 16)")
+            said = re.sub(r"\[[^\]]*\]\([^)]*\)|`[^`]*`|https?://\S+|\d{4}-\d{2}-\d{2}", "", got)
+            if len(re.findall(r"\w+", re.sub(r"(?i)\b(?:xem|chi tiết|kết quả|ở|tại|trong)\b", "", said))) < 1:
+                warn.append(f"{name}: kết quả chỉ có link — ghi câu trả lời ngay trong plan (luật 16)")
     is_template = path and Path(path).resolve() == Path(__file__).with_name("template.md").resolve()
     if status == "probing":
         if not p_blocks:
@@ -329,7 +356,7 @@ def lint(text, path=None):
             info.append("mọi `P` đã có kết quả — báo user kết quả, rồi viết §5–§7 và đổi sang `draft` (luật 16)")
     elif probe_pending and not is_template:
         err.append(f"status `{status}` nhưng còn probe chưa có kết quả: "
-                   f"{' · '.join('P%d' % i for i in probe_pending)} — đưa về `probing`, hoặc chạy rồi ghi kết "
+                   f"{' · '.join(probe_pending)} — đưa về `probing`, hoặc chạy rồi ghi kết "
                    f"quả vào §4 (luật 16)")
 
     # --- §5 Decisions
@@ -348,10 +375,13 @@ def lint(text, path=None):
         for ds in DS_REF.findall("\n".join(d["lines"])):
             if int(ds) not in designs:
                 err.append(f"D{did} trỏ `DS{ds}` không có trong §6 (luật 13)")
-        for pid in P_REF.findall("\n".join(d["lines"])):
+        for pid, c in P_REF.findall("\n".join(d["lines"])):
             cited_p.setdefault(int(pid), []).append(f"D{did}")
-            if int(pid) not in probes:
-                err.append(f"D{did} trỏ `P{pid}` không có trong §4 (luật 16)")
+            cited_sub.setdefault(int(pid), set()).add(c)
+            if int(pid) not in probes or (c and c not in subs[int(pid)]):
+                err.append(f"D{did} trỏ `P{pid}{c}` không có trong §4 (luật 16)")
+            elif c and (int(pid), c) in gone_sub:
+                err.append(f"D{did} trỏ `P{pid}{c}` đã gạch bỏ (luật 14)")
 
     for pid in sorted(probes):
         if pid not in cited_p:
@@ -359,8 +389,14 @@ def lint(text, path=None):
                 continue
             err.append(f"P{pid} không `D` nào nhắc tới — probe không đổi được quyết định nào là probe "
                        f"thừa, cắt (luật 16)")
-        elif pid in probe_pending:
-            info.append(f"P{pid} chưa chạy — {' · '.join(cited_p[pid])} chưa có nền")
+            continue
+        idle = [c for c in subs[pid] if (pid, c) not in gone_sub and not {"", c} & cited_sub[pid]]
+        if idle and status != "probing":
+            err.append(f"{' · '.join(f'P{pid}{c}' for c in idle)} không `D` nào nhắc tới — câu hỏi không đổi "
+                       f"được quyết định nào là câu thừa, cắt (luật 16)")
+        waiting = [n for n in probe_pending if re.fullmatch(rf"P{pid}[a-z]?", n)]
+        if waiting:
+            info.append(f"{' · '.join(waiting)} chưa chạy — {' · '.join(cited_p[pid])} chưa có nền")
 
     # --- §6 Design
     for dsid, d in designs.items():
