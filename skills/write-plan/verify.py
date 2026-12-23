@@ -26,7 +26,8 @@ SECTIONS = [
     (6, "Design", True),
     (7, "Phases", True),
 ]
-STATUS_OK = ("draft", "approved", "done")
+STATUS_OK = ("probing", "draft", "approved", "done")
+LATER = (5, 6, 7)  # viết ở lượt 2, sau khi mọi probe có kết quả — luật 16
 ACCEPT = "nghiệm thu"  # tên mốc của phase cuối — luật 21
 FENCE = re.compile(r"^```\s*mermaid\s*$")
 DIR = re.compile(r"^\s*(?:flowchart|graph)\s+(TB|TD|LR|RL|BT)\b")
@@ -203,7 +204,7 @@ def lint(text, path=None):
         err.append("front matter thiếu `type: plan` (luật 4)")
     status = fm.get("status", "")
     if status not in STATUS_OK:
-        err.append(f"`status: {status or '(trống)'}` — phải là draft · approved · done (luật 15)")
+        err.append(f"`status: {status or '(trống)'}` — phải là probing · draft · approved · done (luật 15)")
 
     sec, order = split_sections(lines, start)
     nums = [n for n, _ in order]
@@ -211,7 +212,7 @@ def lint(text, path=None):
         err.append(f"section không tăng dần: {nums} (luật 11)")
     for num, name, required in SECTIONS:
         if num not in sec:
-            if required:
+            if required and not (status == "probing" and num in LATER):
                 err.append(f"thiếu `## {num}. {name}` (luật 11)")
             continue
         got = sec[num][0]
@@ -307,11 +308,29 @@ def lint(text, path=None):
         if back:
             warn.append(f"P{pid} trỏ ngược về {' · '.join('D%d' % d for d in back)} — dây nối `P`↔`D` "
                         f"viết một chiều ở phía `D` (`**Lý do:** dựa vào P{pid}`), luật 16")
-        if "chưa chạy" in body:
+        if pb["dropped"]:
+            continue
+        # Kết quả nằm ngay trong plan: câu trả lời + ngày, không chỉ một cái link
+        got = body.split("**Kết quả:**", 1)[1].strip() if "**Kết quả:**" in body else ""
+        got = re.split(r"\n\s*\n", got, maxsplit=1)[0]  # đoạn kết quả, không lấy phần viết sau dòng trống
+        if not got or re.match(r"\W*(?:chưa chạy|<)", got):
             probe_pending.append(pid)
-    if probe_pending and status in ("approved", "done"):
-        err.append(f"status `{status}` nhưng còn probe chưa chạy: "
-                   f"{' · '.join('P%d' % i for i in probe_pending)} — duyệt trên giả định (luật 16)")
+            continue
+        if not re.search(r"\d{4}-\d{2}-\d{2}", got):
+            warn.append(f"P{pid}: kết quả không có ngày (luật 16)")
+        said = re.sub(r"\[[^\]]*\]\([^)]*\)|`[^`]*`|https?://\S+|\d{4}-\d{2}-\d{2}", "", got)
+        if len(re.findall(r"\w+", re.sub(r"(?i)\b(?:xem|chi tiết|kết quả|ở|tại|trong)\b", "", said))) < 1:
+            warn.append(f"P{pid}: kết quả chỉ có link — ghi câu trả lời ngay trong plan (luật 16)")
+    is_template = path and Path(path).resolve() == Path(__file__).with_name("template.md").resolve()
+    if status == "probing":
+        if not p_blocks:
+            err.append("`status: probing` nhưng §4 không có `P` nào — không cần probe thì viết đủ §1–§7 (luật 16)")
+        elif not probe_pending:
+            info.append("mọi `P` đã có kết quả — báo user kết quả, rồi viết §5–§7 và đổi sang `draft` (luật 16)")
+    elif probe_pending and not is_template:
+        err.append(f"status `{status}` nhưng còn probe chưa có kết quả: "
+                   f"{' · '.join('P%d' % i for i in probe_pending)} — đưa về `probing`, hoặc chạy rồi ghi kết "
+                   f"quả vào §4 (luật 16)")
 
     # --- §5 Decisions
     for did, d in decisions.items():
@@ -336,6 +355,8 @@ def lint(text, path=None):
 
     for pid in sorted(probes):
         if pid not in cited_p:
+            if status == "probing":
+                continue
             err.append(f"P{pid} không `D` nào nhắc tới — probe không đổi được quyết định nào là probe "
                        f"thừa, cắt (luật 16)")
         elif pid in probe_pending:
@@ -380,7 +401,8 @@ def lint(text, path=None):
     # --- §7 Phases
     body7 = sec.get(7, ("", []))[1]
     phases = blocks(body7, "Phase")
-    if not phases:
+    later = 7 in sec or status != "probing"  # §7 được phép chưa có khi `probing`
+    if not phases and later:
         err.append("§7 không có `### Phase <n>` nào (luật 7)")
 
     head = []
@@ -388,7 +410,7 @@ def lint(text, path=None):
         if H3.match(ln):
             break
         head.append(ln)
-    if not any(ITEM.match(ln) and "duyệt" in ln for ln in head):
+    if later and not any(ITEM.match(ln) and "duyệt" in ln for ln in head):
         err.append("§7 thiếu ô `- [ ] 👤 plan này được duyệt` ngay dưới Legend, ngoài mọi phase "
                    "— ô đó chặn cả §7 (luật 2)")
     if phases:
@@ -476,7 +498,7 @@ def lint(text, path=None):
             err.append(f"DS{dsid} được {len(full[dsid])} phase cùng nhận trọn "
                        f"({' · '.join(full[dsid])}) — tách `DS` ra (luật 17)")
 
-    for h in sorted(hrows - cited_h):
+    for h in sorted(hrows - cited_h) if later else ():
         warn.append(f"BH{h} không Gate nào nhắc — khai một hành vi đổi mà không ai chứng minh (§3)")
 
     if acc_gate is not None:

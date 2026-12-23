@@ -11,9 +11,21 @@ Plan doc là **nơi quyết định thiết kế sống trong lúc còn có th�
 backlog…) chỉ nhận thay đổi **sau khi plan được duyệt** — ghi sớm thì mỗi lần đổi hướng là viết lại doc
 nguồn một lượt, và doc nguồn biến thành nơi lưu tranh luận.
 
-```
-bàn trong chat → plan doc (draft) → 👤 duyệt → implement, tick tới đâu xong tới đó → phase cuối: nghiệm thu lại §2
-                                            └─ project có doc nguồn ⇒ chen phase 0 "ghi doc nguồn" vào trước implement
+```mermaid
+flowchart TD
+  B[Bàn trong chat] --> Q{Còn câu hỏi khả thi<br/>phải probe không?}
+  Q -->|có| H["Viết §1–§4<br/>probing"]
+  H --> P["Chạy probe,<br/>ghi kết quả vào §4"]
+  P --> R[Báo user kết quả<br/>và hướng đi tiếp]
+  R --> G["Viết tiếp §5–§7<br/>draft"]
+  Q -->|không| F["Viết đủ §1–§7<br/>draft"]
+  G --> D[👤 duyệt]
+  F --> D
+  D --> S["Phase 0: ghi doc nguồn<br/>khi project có doc nguồn"]
+  S --> I[Implement, tick tới đâu<br/>xong tới đó]
+  I --> N["Phase cuối: nghiệm thu lại §2"]
+  classDef n fill:#f3f4f6,stroke:#6b7280,color:#1b2230
+  class B,Q,H,P,R,G,F,D,S,I,N n
 ```
 
 Ngoại lệ **duy nhất** được chạm doc nguồn trước khi duyệt: **thêm ID công việc mới** vào backlog — không
@@ -50,7 +62,8 @@ skill này, đừng giữ hai bản luật.
 > Đánh số ổn định: doc cũ trích `luật 2`, `luật 10`… là trỏ tới danh sách này.
 
 1. **Chưa được yêu cầu thì không lưu file** — trình bày plan trong chat để review; user nói "lưu lại
-   plan" mới ghi. Chỗ nào nhiều nhánh / nhiều tầng thì **dùng skill `explain-with-diagrams`** để bàn —
+   plan" mới ghi. Ngoại lệ: khi lúc bàn lộ ra câu hỏi phải probe và user đồng ý probe, thì agent ghi §1–§4 ra
+   file trước khi chạy, để kết quả có chỗ nằm (luật 16). Chỗ nào nhiều nhánh / nhiều tầng thì **dùng skill `explain-with-diagrams`** để bàn —
    link `mermaid.live` mở được ngay, user nhìn hình gật nhanh hơn đọc 20 dòng mô tả. **Để nguyên mode
    mặc định `easy`**: việc lúc này là làm người duyệt nắm vấn đề nhanh, chưa phải đi vào tên file — và
    `D`/`DS` cũng chưa tồn tại, doc còn chưa viết. Sang `--tech` chỉ khi user hỏi sâu vào code. Hai mục
@@ -101,7 +114,8 @@ skill này, đừng giữ hai bản luật.
     - Item không làm được ⇒ để `[ ]` + một dòng lý do ngay dưới (chặn ở đâu, phase sau có bị chặn theo
       không). **Không xoá** — xoá là mất dấu vết phần chưa đạt.
 11. **Heading `##` đánh số cứng 1–7** ⇒ `§5` luôn là Decisions, `§7` luôn là Phases, trích chéo liên doc
-    không trượt. Bắt buộc đủ 7 section, **kể cả `§4 Probe`**. Plan không có probe thì §4 vẫn giữ heading,
+    không trượt. Bắt buộc đủ 7 section, **kể cả `§4 Probe`**. Ngoại lệ duy nhất: `status: probing` thì
+    file dừng ở §4 (luật 16). Plan không có probe thì §4 vẫn giữ heading,
     ghi "Plan này không có probe" rồi liệt kê các câu hỏi khả thi đã xét, mỗi câu một dòng lý do không
     cần probe (§"§4 Probe"). Người duyệt thấy được câu hỏi nào đã được cân nhắc, thay vì phải đoán agent
     quên hay đã xét.
@@ -114,13 +128,20 @@ skill này, đừng giữ hai bản luật.
     câu cũ để sau này đọc §5 còn biết từng chốt cái gì. Phase chỉ cover `DS` đã bỏ ⇒ gạch heading phase
     cùng cách (`### ~~Phase 2~~ — …`), giữ nguyên nội dung và ô `[ ]`, thêm dòng `**Đổi**`. ID **không phải số
     thứ tự**: §6 sắp xếp lại thoải mái cho dễ đọc, `DS3` vẫn là `DS3`.
-15. **`status` đi một chiều, đúng 3 giá trị**, đổi tới đâu bump `updated`: `draft` → `approved` (ô
+15. **`status` có đúng 4 giá trị**, đổi tới đâu bump `updated`: `probing` (đã có §1–§4, còn probe chưa
+    chạy; plan không cần probe thì bỏ qua) → `draft` (đủ 7 section, mọi probe có kết quả) → `approved` (ô
     `👤 plan được duyệt` được tick) → `done` (mọi Gate đã tick). Plan bị plan khác lật thì **không** đổi
     status — dấu vết nằm ở `supersedes` + lead-in `**Lật:**` của plan mới.
-16. **Khả thi kỹ thuật còn là câu hỏi ⇒ probe trước, quyết sau.** Kết quả thăm dò có thể lật một `D` ⇒
-    chạy **trước khi viết plan**, ghi vào `§4` với ID `P1`…`Pn`. Duyệt plan mà nền của nó chưa biết đúng
-    sai là duyệt giả định. Không có câu hỏi kiểu đó ⇒ §4 ghi "Plan này không có probe" kèm lý do (luật 11). Hình dạng block và dây nối
-    `P`↔`D`: xem §"§4 Probe".
+16. **Khả thi kỹ thuật còn là câu hỏi ⇒ probe trước, quyết sau, và plan viết làm hai lượt.** Dấu hiệu cần
+    probe: câu trả lời có thể lật một quyết định.
+    - **Lượt 1:** viết §1–§4, `status: probing`. §4 có mỗi câu hỏi một block `P`, kết quả ghi **chưa chạy**.
+      File dừng ở đó, không có heading §5–§7, vì quyết định lúc này là đoán.
+    - **Chạy probe**, rồi ghi kết quả vào chính block `P` đó trong plan.
+    - **Lượt 2:** mọi `P` có kết quả thì báo user kết quả và hướng nó dẫn tới, rồi viết §5–§7 và đổi `status`
+      sang `draft`.
+    - Không có câu hỏi kiểu đó ⇒ viết luôn đủ §1–§7, §4 ghi "Plan này không có probe" kèm lý do (luật 11).
+
+    Các bước chi tiết, hình dạng block và dây nối `P`↔`D`: §"§4 Probe".
 17. **Phase phải phủ hết §6** (chỉ §6 — xem vế cuối). Mỗi phase khai dòng `Cover:` ngay dưới Goal, liệt kê
     `DS` mà phase **hoàn thành**; làm dở ghi `DS3 (một phần)`. Ba phép kiểm chéo:
     - **Mỗi `DS` phải có đúng một phase cover trọn.** Không phase nào ⇒ thiết kế chết: cắt `DS` đó hoặc
@@ -227,7 +248,7 @@ skill này, đừng giữ hai bản luật.
 cho người implement.
 
 **Ranh giới cần plan doc:** không có §5 lẫn §6 ⇒ việc không đủ lớn để cần plan doc, làm thẳng. Ngược lại,
-chưa viết được §5 vì thiếu dữ kiện ⇒ chưa tới lúc viết plan, đi probe đã (luật 16).
+chưa viết được §5 vì thiếu dữ kiện ⇒ viết §1–§4 trước, probe xong mới viết §5 (luật 16).
 
 ## §3 Mental model — kể một đường hai lần
 
@@ -367,6 +388,27 @@ Plan này không có probe. Không còn câu hỏi khả thi nào có thể lậ
   trên prod ở plan 008". §4 trống trơn là không nói gì với người duyệt.
 - Plan có cả `P` lẫn câu hỏi đã gạt đi ⇒ block `P` trước, danh sách lý do sau.
 
+### Từ lúc bàn tới lúc plan đủ 7 section
+
+| Bước | Agent làm gì | `status` |
+| --- | --- | --- |
+| 1. Bàn với user | tìm câu hỏi mà câu trả lời lật được một quyết định. Không có câu nào thì viết luôn §1–§7 | `draft` |
+| 2. Lượt 1 | viết §1–§4, đưa user xem Problem, Goal và danh sách câu hỏi. Probe tốn tiền hay tạo tài nguyên thì xin phép | `probing` |
+| 3. Chạy | chạy từng `P`, ghi kết quả vào plan ngay khi có, không dồn tới cuối | `probing` |
+| 4. Báo kết quả | nói câu trả lời của từng `P` và hướng nó dẫn tới. Có nhiều hướng thì user chọn | `probing` |
+| 5. Lượt 2 | viết §5–§7. `D` dựa vào probe thì ghi `dựa vào P<n>` | `draft` |
+
+- **Kết quả xấu** nghĩa là hướng đang nghĩ không làm được. Agent dừng ở bước 4, báo user, không tự đổi hướng. Nếu
+  Goal không đạt được nữa thì sửa §1–§3 cùng user trước khi viết §5.
+- **Probe lộ ra câu hỏi mới** ⇒ thêm `P` kế tiếp, giữ `probing`.
+- **Đang `draft` hay `approved` mà lộ ra câu hỏi mới** ⇒ thêm `P`, đưa `status` về `probing`, giữ nguyên §5–§7 đã
+  viết. Có kết quả thì soát lại các `D` liên quan. Plan đã duyệt thì bỏ tick ô duyệt và xin duyệt lại.
+- **Kết quả nằm trong plan.** `**Kết quả:**` mở đầu bằng câu trả lời (có, không, hoặc con số), rồi ngày và phiên
+  bản. Code thử và log dài để ở thư mục probe, plan ghi thêm link. Chỉ ghi link là chưa đủ: người đọc plan phải
+  thấy câu trả lời mà không mở file khác.
+
+### Hình dạng một block `P`
+
 Mỗi thăm dò một block `### P<n>`, cùng hình dạng với `D` và `DS`: **hỏi gì · biết để làm gì · chạy lại
 thế nào · ra số gì**.
 
@@ -389,8 +431,8 @@ chỗ người đọc gặp nó trước khi §5 định nghĩa.
   vì team đang chạy Postgres thì chẳng có gì để đo.
 - **Nhiều–nhiều, và cả hai chiều đều viết ở `D`:** `D` đứng trên nhiều `P` ⇒ `**Lý do:**` của nó liệt kê
   hết. Một `P` làm nền cho nhiều `D` ⇒ mấy `D` đó **mỗi cái tự nhắc** `P` ấy. `P` không liệt kê gì.
-- **`P` chưa chạy chặn duyệt** — để nguyên block + `**Kết quả:** chưa chạy`; `verify.py` báo ERROR nếu
-  `status` lên `approved`/`done`. `D` nào nhắc nó là `D` đó chưa có nền, linter in ra cho người duyệt.
+- **`P` chưa chạy giữ plan ở `probing`** — để nguyên block + `**Kết quả:** **chưa chạy**`; `verify.py` báo ERROR
+  nếu `status` đã sang `draft` trở đi. `D` nào nhắc nó là `D` đó chưa có nền, linter in ra.
 
 ### Luật viết từng `P`
 
@@ -559,7 +601,8 @@ cp .claude/skills/write-plan/template.md .docs/042-slug.md
 ```
 
 Thay `<…>` bằng giá trị lấy ở bước 0. Bỏ hẳn thứ project không có (doc nguồn, ID, design doc) — nhưng
-**không bỏ section nào trong 7 section**. §6 trong template là ví dụ của **một** bài (bảng field +
+**không bỏ section nào trong 7 section**, trừ lượt 1 của plan cần probe: xoá từ `## 5.` trở xuống và đặt
+`status: probing` (luật 16). Lượt 2 lấy lại §5–§7 từ `template.md`. §6 trong template là ví dụ của **một** bài (bảng field +
 endpoint + test strategy): giữ **dạng trình bày**, thay sạch nội dung.
 
 Hai loại chỗ trống, xử lý khác nhau: **`<…>` thay bằng nội dung**, **`_(…)_` xoá đi** — nó là ghi chú
@@ -608,8 +651,8 @@ python3 .claude/skills/write-plan/verify.py .docs/042-slug.md   # exit 1 nếu c
 
 | Mức       | Bắt gì                                                                                                                                                                                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ERROR** | khung section thiếu · sai tên · sai thứ tự · `Cover:` / `(D<n>)` / `→ DS<n>` / `dựa vào P<n>` trỏ vào ID không tồn tại hoặc đã gạch · `DS` không phase nào nhận trọn (hoặc ≥2 phase cùng nhận) · phase không cover `DS` nào (trừ phase 0 và phase nghiệm thu) · phase thiếu Actions/Gate · §7 thiếu ô `👤 plan này được duyệt` ngoài mọi phase · phase cuối không phải nghiệm thu · `status: approved`/`done` mà còn dòng bê nguyên chỗ trống của `template.md` · Gate trích `BH<n>` không có trong bảng §3 · `P` không `D` nào nhắc tới · tổng quan ghi `DS` không tồn tại hoặc đã gạch · `status: done` mà còn `[ ]` · `status: approved` mà ô duyệt chưa tick · duyệt khi còn `P` **chưa chạy** |
-| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §6 có từ 3 `DS` mà không có `Tổng quan thiết kế`, hay tổng quan không có hình · `DS` không nối với `D` nào · `DS` không có mặt trong tổng quan · hộp mới hay bị sửa trong tổng quan không ghi `DS` · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · hai hình cùng bộ hộp mà không hộp nào được đánh dấu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
+| **ERROR** | khung section thiếu · sai tên · sai thứ tự · `Cover:` / `(D<n>)` / `→ DS<n>` / `dựa vào P<n>` trỏ vào ID không tồn tại hoặc đã gạch · `DS` không phase nào nhận trọn (hoặc ≥2 phase cùng nhận) · phase không cover `DS` nào (trừ phase 0 và phase nghiệm thu) · phase thiếu Actions/Gate · §7 thiếu ô `👤 plan này được duyệt` ngoài mọi phase · phase cuối không phải nghiệm thu · `status: approved`/`done` mà còn dòng bê nguyên chỗ trống của `template.md` · Gate trích `BH<n>` không có trong bảng §3 · `P` không `D` nào nhắc tới · tổng quan ghi `DS` không tồn tại hoặc đã gạch · `status: done` mà còn `[ ]` · `status: approved` mà ô duyệt chưa tick · `P` **chưa chạy** hay thiếu kết quả mà `status` không phải `probing` · `status: probing` mà không có `P` nào |
+| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §6 có từ 3 `DS` mà không có `Tổng quan thiết kế`, hay tổng quan không có hình · `DS` không nối với `D` nào · `DS` không có mặt trong tổng quan · hộp mới hay bị sửa trong tổng quan không ghi `DS` · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · hai hình cùng bộ hộp mà không hộp nào được đánh dấu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · kết quả của `P` không có ngày, hay chỉ có link · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
 | **INFO**  | bảng phủ `DS → phase` · `P` chưa chạy thì `D` nào chưa có nền · `D` không action nào trích — **không phải lỗi** (luật 17)                                                                                                                                                                                     |
 
 **Có ERROR thì làm gì** — `verify.py` không tự sửa doc (`--fix` sẽ luôn đoán sai, vì mỗi ERROR có ít nhất
@@ -621,7 +664,7 @@ hai hướng sửa lệch nhau về scope):
 | `Cover:` / `(D<n>)` trỏ ID không tồn tại    | sửa số cho đúng · viết nốt mục còn thiếu                   | agent, nếu rõ ràng là gõ nhầm     |
 | phase ≠ 0 không cover `DS` nào              | viết `DS` còn thiếu ở §6 · gộp vào phase khác              | **user** — nội dung §6 phải gật   |
 | `status: done` mà còn `[ ]`                 | hạ `status` · làm nốt rồi tick                             | agent hạ status; làm nốt thì hỏi  |
-| duyệt khi còn `P` **chưa chạy**             | chạy probe rồi điền kết quả · hạ `status` về `draft`       | **user** (luật 16)                |
+| `draft`/`approved` khi còn `P` **chưa chạy** | chạy probe rồi điền kết quả · đưa `status` về `probing`   | **user** (luật 16)                |
 | §7 thiếu ô duyệt ngoài phase                | chuyển dòng đó từ phase 0 ra dưới Legend · viết mới        | agent — chỉ là chuyển chỗ (luật 2) |
 | phase cuối không phải nghiệm thu            | thêm phase nghiệm thu · đổi tên phase cuối nếu nó vốn là   | agent dựng khung; Gate ứng bullet §2 thì hỏi (luật 21) |
 

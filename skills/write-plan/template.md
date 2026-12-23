@@ -2,7 +2,7 @@
 doc: NNN # doc · version: chỉ khi project dùng
 type: plan
 title: <tiêu đề> (<ID1> · <ID2>)
-status: draft # draft → approved → done
+status: draft # probing (mới có §1–§4) → draft → approved → done
 version: 0.1
 updated: YYYY-MM-DD
 implements: [ID1, ID2]
@@ -62,6 +62,8 @@ append-only như `D`/`DS` (luật 14):
 
 ## 4. Probe
 
+_(Còn `P` chưa chạy thì file dừng ở hết §4 với `status: probing`, chưa viết §5–§7 — luật 16)_
+
 _(luôn có — luật 11. Không có probe thì xoá các block `P` bên dưới, thay bằng:_
 _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể lật một quyết định ở §5:" rồi mỗi câu hỏi đã xét một dòng lý do)_
 
@@ -69,13 +71,13 @@ _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể l�
 
 **Biết để làm gì:** <kết quả này đổi cái gì — tả ngã ba đường, đừng chép tên `D` nào>
 **Cách chạy lại:** `<script · lệnh · commit>` — đủ để người khác chạy lại, không phải "đã thử tay thấy được"
-**Kết quả:** <số đo + ngày + version>
+**Kết quả:** **<có · không · con số>** — <ngày YYYY-MM-DD, phiên bản, link thư mục probe nếu có>
 
 ### P2 — <câu hỏi>
 
 **Biết để làm gì:** <kết quả này đổi cái gì>
 **Cách chạy lại:** `<lệnh sẽ chạy>`
-**Kết quả:** **chưa chạy** — plan không lên `approved` được khi còn dòng này (luật 16)
+**Kết quả:** <trước khi chạy ghi `**chưa chạy**`; chạy xong thay bằng câu trả lời, ngày, phiên bản>
 
 ## 5. Decisions
 
