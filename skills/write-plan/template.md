@@ -36,24 +36,16 @@ lúc bắt đầu tới khi xong, bằng chuyện xảy ra: ai làm gì, hệ th
 **cơ chế**, không phải nỗi đau — ai đau và số đo nằm ở §1. Đọc riêng phần lời phải hiểu được, vì
 mermaid không render ở terminal / diff / một số viewer.>
 
-```mermaid
-flowchart LR
-  A[<người dùng làm gì>] --> B[<hệ thống làm gì>] --> C[(<lưu ở đâu>)]
-```
+<hình mermaid: cho thấy hiện nay vướng ở đâu, dạng nào làm người đọc hiểu nhanh nhất thì dùng dạng đó>
 
 **Sau plan chạy thế nào** — <3–5 dòng: **cùng đường đó**, chỉ nói chỗ khác đi và vì sao chỗ đó giải
 được §1. Không tả lại đoạn không đổi.>
 
-```mermaid
-flowchart LR
-  A[<người dùng làm gì>] --> B[<hệ thống làm gì>] --> D[<bước mới>]:::new --> C[(<lưu ở đâu>)]
-  classDef new fill:#fde68a,stroke:#b45309,stroke-width:2px,color:#1b2230
-```
+<hình mermaid: cho thấy chỗ vướng ở hình trên hết vướng ra sao, không vẽ cách làm bên trong — đó là §6. Vẽ như bản diff: hộp xám giữ nguyên, hộp xanh `＋ MỚI`, hộp đỏ viền đứt `－ BỎ`>
 
-_(Hình mặc định có — chỉ bỏ khi luồng thẳng một mạch ≤3 bước. Nhãn node bằng chữ thường, không tên
-hàm. Hình dạng luồng không đổi, chỉ đổi giá trị ⇒ vẽ **một** hình. Vẽ hai thì **cùng node, cùng hướng**,
-**chỉ tô màu chỗ đổi**; màu set thẳng trên node kèm màu chữ, không dựa theme. Chi tiết: §"§3 Mental
-model" trong SKILL.md)_
+_(Hình mặc định có — chỉ bỏ khi luồng thẳng một mạch ≤3 bước. Dạng hình tự do: `flowchart` hướng nào
+cũng được, `sequenceDiagram`, `stateDiagram-v2`, hay dạng mermaid khác. Chữ trong hình là chữ thường,
+không tên hàm. Cách chọn dạng, ví dụ và quy ước hai hình: §"§3 Mental model" trong SKILL.md)_
 
 **Hành vi đổi ra sao** — mỗi dòng một nhánh của đúng luồng vừa vẽ, tả cái **người dùng thấy**; payload,
 mã lỗi là §6, file nào phải sửa là §7 Actions. `BH<n>` để Gate ở §7 trỏ ngược lại (`— BH2`),
@@ -111,6 +103,16 @@ _(luật 14 — gạch ID, giữ nguyên câu cũ, không đánh số lại; ng�
 > chiếu được), thay sạch nội dung. Bảng gợi ý theo loại bài: §"§6 Design — hình dạng tùy bài toán".
 > Nhãn `_(ví dụ — …)_` chỉ sống trong template này; plan thật viết heading trơn: `### DS1 — Database Schema`.
 
+### Tổng quan thiết kế
+
+_(Bỏ mục này khi plan có dưới 3 `DS` và chỉ chạm một thành phần. Vẽ từ các `D` ở §5 và từ code
+hiện tại, rồi mới viết từng `DS` như phần phóng to của hình. Cách làm và cách kiểm:
+§"Tổng quan thiết kế" trong SKILL.md)_
+
+<1–3 dòng: hệ thống đang có những phần nào liên quan, plan thêm gì và sửa gì trên đó>
+
+<hình kiến trúc mức C2 của C4, vẽ bằng `flowchart` + `subgraph`: khối và vai của nó, kho dữ liệu, dịch vụ ngoài, phân biệt giữ nguyên · bị sửa · làm mới · bị bỏ. Mỗi hộp ghi số `DS`, không ghi tên hàm. Thêm hình dạng khác khi C2 chưa đủ>
+
 ### DS1 — Database Schema _(ví dụ — dạng bảng field)_
 
 Bảng `order`:
@@ -126,7 +128,7 @@ Bảng `order`:
 ```http
 POST /orders   { idem_key, items[] }
 201 → { id, state: "new" }
-409 → { error: "duplicate_idem_key" }   # cùng idem_key trong 24h
+409 → { error: "duplicate_idem_key" }   # cùng idem_key trong 24h (D1)
 ```
 
 ### DS3 — Test Strategy _(ví dụ — chỉ khi plan có baseline chạy lại được)_
@@ -134,7 +136,7 @@ POST /orders   { idem_key, items[] }
 | File                    | Vai                                        |
 | ----------------------- | ------------------------------------------ |
 | `fixtures/orders/*.json` | 12 ca gửi trùng `idem_key` ở các mốc thời gian |
-| `scripts/score.mjs`     | đếm row `order` tạo ra vs số mong đợi mỗi ca |
+| `scripts/score.mjs`     | đếm row `order` tạo ra vs số mong đợi mỗi ca (D1) |
 
 ```bash
 node scripts/score.mjs fixtures/orders

@@ -55,6 +55,8 @@ NODE_OPEN = re.compile(r"\b[A-Za-z_]\w*(\[\[|\[\(|\(\(|\(\[|\{\{|\[|\(|\{|>)")
 NODE_CLOSE = {"[[": "]]", "[(": ")]", "((": "))", "([": "])", "{{": "}}",
               "[": "]", "(": ")", "{": "}", ">": "]"}
 EDGE_LABEL = re.compile(r"\|([^|]+)\|")
+# Hộp gắn class `new` / `chg` ở tổng quan §6: `A["nhãn"]:::new`
+MARKED_NODE = re.compile(r"\w+[\[({]+([^\[\](){}]*(?:\(\)[^\[\](){}]*)*)[\])}]+:::(?:new|chg)\b")
 MERMAID_STYLE = re.compile(r"^\s*(classDef|class|style|linkStyle)\b")
 
 
@@ -110,6 +112,20 @@ def mermaid_blocks(body):
             continue
         if cur is not None:
             cur.append(ln)
+    return out
+
+
+def overview(body):
+    """Các dòng của `### Tổng quan thiết kế` trong §6, None khi không có mục đó."""
+    out = None
+    for ln in body:
+        if ln.startswith("### "):
+            if out is not None:
+                break
+            if ln[4:].strip().lower().startswith("tổng quan thiết kế"):
+                out = []
+        elif out is not None:
+            out.append(ln)
     return out
 
 
@@ -217,13 +233,23 @@ def lint(text, path=None):
         if da and db and da.group(1) != db.group(1):
             warn.append(f"§3: hình `Bây giờ` hướng {da.group(1)}, hình `Sau plan` hướng {db.group(1)} "
                         f"— cùng hướng thì mắt mới so được")
-        na, nb = set(NODE.findall("\n".join(a))), set(NODE.findall("\n".join(b)))
+        # So node chỉ có nghĩa khi cả hai là flowchart: dạng khác không khai node bằng ngoặc, và
+        # sequenceDiagram không có classDef để tô màu
+        both_flow = bool(da and db)
+        na = set(NODE.findall("\n".join(a))) if both_flow else set()
+        nb = set(NODE.findall("\n".join(b))) if both_flow else set()
         if na and nb and not (na & nb):
             warn.append("§3: hai hình không chung node nào — đang vẽ hai hệ thống khác nhau, "
                         "không phải trước/sau của cùng một đường")
         if nb - na and ":::" not in "\n".join(b) and "classDef" not in "\n".join(b):
             warn.append(f"§3: hình `Sau plan` thêm node ({' · '.join(sorted(nb - na))}) nhưng không tô "
                         f"màu chỗ đổi — người đọc phải tự dò")
+        # Hộp được đánh dấu: có chữ MỚI/BỎ, có gắn class, hoặc `style` dùng một màu nền hình trước không có
+        fills = lambda f: set(re.findall(r"fill:\s*(#\w+)", "\n".join(f)))
+        marked = fills(b) - fills(a) or re.search(r"MỚI|BỎ|:::|^\s*class\s", "\n".join(b), re.M)
+        if both_flow and na and na == nb and norm(a) != norm(b) and not marked:
+            warn.append("§3: hai hình cùng một bộ hộp, không hộp nào được đánh dấu — chỗ đổi chỉ nằm trong "
+                        "chữ, người đọc lướt không thấy. Vẽ thứ được thêm/bị bỏ thành hộp `＋ MỚI` / `－ BỎ`")
     elif len(figs) > 2:
         warn.append(f"§3 có {len(figs)} hình — khuôn là `Bây giờ` + `Sau plan`, nhiều hơn thì "
                     f"chia nhỏ luồng trước")
@@ -320,6 +346,37 @@ def lint(text, path=None):
         if not d["dropped"] and not d["title"].lstrip("—- ").strip():
             warn.append(f"DS{dsid} không có tên hạng mục — heading phải nói loại contract (§6 luật 1)")
 
+    # `D` dẫn tới `DS`: `D` ghi `→ DS<n>`, hoặc `DS` ghi `(D<n>)`
+    live = {i: x for i, x in designs.items() if not x["dropped"]}
+    live_d = {i: x for i, x in decisions.items() if not x["dropped"]}
+    from_d = {int(n) for x in live_d.values() for n in DS_REF.findall(x["title"] + "\n".join(x["lines"]))}
+    for dsid, x in live.items():
+        cited = {int(n) for n in re.findall(r"\bD(\d+)\b", x["title"] + "\n".join(x["lines"]))}
+        if dsid not in from_d and not cited & set(live_d):
+            warn.append(f"DS{dsid} không nối với `D` nào — ghi `→ DS{dsid}` ở `D` dẫn tới nó, hoặc viết "
+                        f"`D` còn thiếu (§6)")
+
+    # Tổng quan và `DS` là hai mức zoom của cùng thiết kế: `DS` nào cũng có chỗ trong tổng quan
+    over = overview(sec.get(6, ("", []))[1])
+    if over is None:
+        if len(live) >= 3:
+            warn.append(f"§6 có {len(live)} `DS` mà không có `### Tổng quan thiết kế` — người đọc không có cái "
+                        f"nhìn chung (§6)")
+    else:
+        if not mermaid_blocks(over):
+            warn.append("`Tổng quan thiết kế` không có hình (§6)")
+        seen = {int(n) for n in DS_REF.findall("\n".join(over))}
+        for n in sorted(seen - set(live)):
+            err.append(f"`Tổng quan thiết kế` ghi `DS{n}` không có trong §6 hoặc đã bị gạch (§6)")
+        lost = sorted(set(live) - seen)
+        if lost:
+            warn.append(f"`Tổng quan thiết kế` thiếu {' · '.join(f'DS{n}' for n in lost)} — ghi số vào hộp, "
+                        f"hoặc một dòng dưới hình nếu không vẽ được (§6)")
+        bare = [m.group(1).strip('"') for f in mermaid_blocks(over) for l in f
+                for m in MARKED_NODE.finditer(l) if not DS_REF.search(m.group(1))]
+        if bare:
+            warn.append(f"`Tổng quan thiết kế`: hộp mới hay bị sửa chưa ghi `DS` nào: {' · '.join(bare[:5])} (§6)")
+
     # --- §7 Phases
     body7 = sec.get(7, ("", []))[1]
     phases = blocks(body7, "Phase")
@@ -373,6 +430,10 @@ def lint(text, path=None):
             elif decisions[int(d)]["dropped"]:
                 err.append(f"{tag} trích `(D{d})` đã bị gạch bỏ (luật 14)")
 
+        if ph.get("dropped"):
+            if not any("**Đổi (" in ln for ln in ph["lines"]):
+                warn.append(f"{tag} bị gạch nhưng thiếu dòng `**Đổi (YYYY-MM-DD):**` nêu lý do (luật 14)")
+            continue
         if cover is None:
             err.append(f"{tag} thiếu dòng `**Cover:**` (luật 17)")
             continue

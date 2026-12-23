@@ -111,7 +111,8 @@ skill này, đừng giữ hai bản luật.
 14. **`D-ID` · `P-ID` · `DS-ID` · `BH-ID` đều append-only** — không đánh số lại, không tái dùng. Bỏ đi ⇒ giữ
     heading/dòng: gạch ID thành `### ~~D4~~ — <câu quyết định cũ>`, **giữ nguyên câu cũ**, rồi thêm một
     dòng `**Đổi (YYYY-MM-DD):** bỏ — <lý do>` trong thân block (`DS` cũng vậy). Gạch đã nói nó chết; giữ
-    câu cũ để sau này đọc §5 còn biết từng chốt cái gì. ID **không phải số
+    câu cũ để sau này đọc §5 còn biết từng chốt cái gì. Phase chỉ cover `DS` đã bỏ ⇒ gạch heading phase
+    cùng cách (`### ~~Phase 2~~ — …`), giữ nguyên nội dung và ô `[ ]`, thêm dòng `**Đổi**`. ID **không phải số
     thứ tự**: §6 sắp xếp lại thoải mái cho dễ đọc, `DS3` vẫn là `DS3`.
 15. **`status` đi một chiều, đúng 3 giá trị**, đổi tới đâu bump `updated`: `draft` → `approved` (ô
     `👤 plan được duyệt` được tick) → `done` (mọi Gate đã tick). Plan bị plan khác lật thì **không** đổi
@@ -198,8 +199,9 @@ skill này, đừng giữ hai bản luật.
     - **Không tự đúc thuật ngữ lai ghép** — gọi tên bằng câu nói việc gì xảy ra.
     - **§3 được kể theo trình tự** ("mỗi phút… rồi… xong thì…") — luật "không narrative" ở §"Luật viết"
       chỉ áp cho §4–§7. Kể một đường là đúng việc của §3.
-    - **§3 có hình nếu vẽ được** — chỉ bỏ khi luồng thẳng một mạch ≤3 bước. Nhãn node cũng theo luật
-      này: "kiểm đơn trùng", không phải `checkIdem()`. Quy ước hai hình: §"§3 Mental model".
+    - **§3 có hình nếu vẽ được** — chỉ bỏ khi luồng thẳng một mạch ≤3 bước. Dạng mermaid nào cũng được,
+      miễn người đọc hiểu ý đồ. Chữ trong hình cũng theo luật này: "kiểm đơn trùng", không phải
+      `checkIdem()`. Cách chọn dạng và quy ước hai hình: §"§3 Mental model".
     - **Phép thử**: người chưa mở repo đọc xong kể lại được §1 đau gì, §2 xong thì thấy gì, §3 luồng chạy
       ra sao — mỗi cái một câu. Không kể được ⇒ viết lại bằng chữ thường, đừng thêm tên code cho "cụ thể",
       đừng thêm sơ đồ để bù chữ tối.
@@ -217,7 +219,7 @@ skill này, đừng giữ hai bản luật.
 | —   | `---`            | ngăn phần người đọc (1–3, luật 23) với phần người làm (4–7)            |
 | 4   | **Probe**        | `### P1`…`Pn` — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
 | 5   | **Decisions**    | `D0`…`Dn`, mỗi D ≤5 dòng, heading ghi 🤖/👤 ai quyết — **cái được duyệt, cái plan sau lật** |
-| 6   | **Design**       | `DS1`…`DSn` append-only — contract đối chiếu được; **số & tên tùy bài toán**  |
+| 6   | **Design**       | `Tổng quan thiết kế` (sơ đồ kiến trúc mức C2, đặt lên hệ thống đang có) · `DS1`…`DSn` append-only — contract đối chiếu được; **số & tên tùy bài toán** |
 | 7   | **Phases**       | Legend → ô duyệt → `### Phase 0…n` (Goal · **Cover** · Actions · Gate); phase 0 optional, phase cuối là nghiệm thu |
 
 **Probe → Decisions → Design** là thứ tự bằng chứng → quyết định → khai triển: §4 là **cái đo được**,
@@ -228,6 +230,11 @@ cho người implement.
 chưa viết được §5 vì thiếu dữ kiện ⇒ chưa tới lúc viết plan, đi probe đã (luật 16).
 
 ## §3 Mental model — kể một đường hai lần
+
+**§3 giúp người đọc hiểu vấn đề, không phải thiết kế.** Đọc xong §3, người đọc biết hiện nay vướng ở đâu và
+sau plan hết vướng ra sao, theo góc nhìn của người dùng. Cách làm bên trong thuộc §6: dữ liệu cất ở đâu, chép
+lúc nào, phần nào gọi phần nào. Phép thử cho từng câu và từng hộp trong hình: bỏ nó đi mà người đọc vẫn hiểu
+vấn đề, thì chuyển nó sang §6.
 
 §3 trả đúng một câu: **người chưa mở repo đọc xong có kể lại được luồng bằng một câu không?** Viết theo
 luật 23 — bằng chữ thường, tên code để dành cho §6–§7. Bốn phần, đúng thứ tự, mỗi phần có một ranh giới
@@ -259,17 +266,76 @@ nào, người đọc phải đoán.
 **Bảng đi hết nhánh, phần lời chỉ đi một đường.** Đó là lý do bảng không bỏ được: nhánh lỗi và ca biên
 không nhét vào một đường kể được. Khác §2 ở chỗ §2 không có cột *bây giờ* và chỉ nói cái người dùng thấy.
 
-**Hình — vẽ nếu vẽ được, và có quy ước** (chi tiết nằm sẵn trong `template.md`):
+**Hình — vẽ nếu vẽ được, dạng tự do:**
 
 - **Mặc định có hình.** Người đọc nắm luồng bằng mắt nhanh hơn đọc chữ. Chỉ bỏ khi luồng thẳng một mạch
   ≤3 bước — lúc đó hình không nói thêm gì. Phần lời vẫn phải tự đứng được: mermaid không render ở
   terminal, diff và một số viewer.
-- **Nhãn node bằng chữ thường** (luật 23): "khách bấm Đặt hàng", "kiểm đơn trùng", "ghi đơn" —
+- **Dạng hình tự do.** Mọi dạng mermaid đều dùng được. Mục đích duy nhất: người đọc nhìn hình là hiểu
+  vấn đề và ý đồ của plan. Trước khi vẽ, tự hỏi "người đọc cần hiểu điều gì nhất ở plan này", rồi chọn dạng
+  cho thấy điều đó rõ nhất. Hình `Bây giờ` chỉ ra chỗ vướng, hình `Sau plan` chỉ ra chỗ đó hết vướng. Hình tả
+  kiến trúc hay thứ tự gọi nhau bên trong hệ thống nằm ở §6. Hình không phải kể lại từng câu của phần lời; nếu hình chỉ là phần lời cắt ra từng hộp
+  thì thử dạng khác. Ba ví dụ dưới đây vẽ cùng một chuyện đặt hàng, **không phải khuôn để điền, cũng
+  không phải danh sách đóng**:
+
+  Hộp là thành phần, việc xảy ra nằm trên mũi tên — thấy ai nối với ai:
+
+  ```mermaid
+  flowchart TD
+    A[App của khách] -->|1. gửi đơn| S[Server]
+    S -->|2. ghi đơn| K[(Kho đơn)]
+    S -->|3. báo có đơn mới| B[Bếp]
+    A -.->|4. hỏi trạng thái đơn| S
+  ```
+
+  Hộp là bước — thấy thứ tự và chỗ rẽ nhánh:
+
+  ```mermaid
+  flowchart LR
+    A[khách bấm Đặt hàng] --> B{đơn này đã có chưa}
+    B -->|chưa| C[ghi đơn mới]
+    B -->|rồi| D[trả lại đơn cũ]
+  ```
+
+  Trao đổi qua lại theo thời gian — thấy ai chờ ai, việc gì lặp lại:
+
+  ```mermaid
+  sequenceDiagram
+    participant A as App của khách
+    participant S as Server
+    A->>S: gửi đơn
+    Note over A: chờ quá 5 giây
+    A->>S: gửi lại đơn đó
+    S-->>A: đơn đã nhận, vẫn một đơn
+  ```
+
+- **Chữ trong hình là chữ thường** (luật 23): "khách bấm Đặt hàng", "kiểm đơn trùng", "ghi đơn" —
   không phải tên hàm. Hình ở §3 cho người chưa mở repo, cùng người đọc với phần lời.
 - Hình dạng luồng **không** đổi (chỉ đổi field, đổi giá trị) ⇒ vẽ **một** hình. Hai hình y hệt nhau thì
   không so được gì — `verify.py` bắt ca này.
-- Vẽ thì **cùng node, cùng hướng**, chỉ tô màu chỗ đổi. Bố cục khác nhau là mắt phải so lại từ đầu, mất
-  luôn cái lợi của việc đặt cạnh nhau.
+- **Hình `Sau plan` là bản diff của hình `Bây giờ`.** Người đọc lướt màu là biết thêm gì, bớt gì, chưa cần
+  đọc chữ. Thứ được thêm hay bị bỏ phải là **một hộp có đánh dấu**, không chỉ nằm trong chữ trên mũi tên:
+
+  | Thứ | Cách vẽ ở `flowchart` |
+  | --- | --- |
+  | giữ nguyên | hộp xám. Hình `Bây giờ` toàn hộp xám |
+  | được thêm | hộp xanh viền dày, dòng đầu ghi **＋ MỚI**, mũi tên mới cũng màu xanh |
+  | bị bỏ | hộp đỏ viền đứt, dòng đầu ghi **－ BỎ**. Hộp vẫn nằm trong hình, vì xoá hẳn thì không ai biết nó từng có |
+
+  ```mermaid
+  flowchart LR
+    A[khách bấm Đặt hàng] --> C["<b>＋ MỚI</b><br/>kiểm đơn trùng"]:::new
+    C --> B[ghi đơn]:::same
+    A -.-> X["<b>－ BỎ</b><br/>ghi đơn không kiểm"]:::gone
+    class A same
+    classDef same fill:#f3f4f6,stroke:#6b7280,color:#1b2230
+    classDef new fill:#bbf7d0,stroke:#15803d,stroke-width:3px,color:#1b2230
+    classDef gone fill:#fee2e2,stroke:#dc2626,stroke-width:2px,stroke-dasharray:6 4,color:#1b2230
+  ```
+
+  Dạng khác thì đánh dấu bằng thứ dạng đó có, ví dụ `rect` và chữ "＋ MỚI" ở `sequenceDiagram`.
+- Hai hình giữ **cùng dạng, cùng bố cục**, để mắt chỉ phải tìm chỗ đổi. Nếu plan đổi hẳn cách chạy và một
+  dạng khác tả bản sau rõ hơn, thì được đổi dạng.
 - Màu set thẳng trên node kèm `color:` cho chữ, **không dựa theme** — plan doc bị đọc cả trên GitHub nền
   sáng lẫn IDE nền tối. Đừng bê palette của `explain-with-diagrams` vào file: nó là bộ nền tối cứng cho
   chat, chính skill đó đã tự loại mình khỏi ca dán vào tài liệu.
@@ -279,7 +345,7 @@ không nhét vào một đường kể được. Khác §2 ở chỗ §2 không 
 thêm `node D` vào ô chỉ làm bảng khó đọc mà không mua được gì.
 
 **Cái linter không kiểm được:** hành vi trong bảng có khớp logic trên hình không. Nó so được node và
-hướng của hai hình, không biết `409` trên hình với "chặn tạo trùng" trong bảng là một chuyện.
+hướng của hai hình khi cả hai là `flowchart`, không biết `409` trên hình với "chặn tạo trùng" trong bảng là một chuyện.
 
 ## §4 Probe — luôn có, kể cả khi không probe
 
@@ -343,13 +409,14 @@ chỗ người đọc gặp nó trước khi §5 định nghĩa.
 ## §6 Design — hình dạng tùy bài toán
 
 §6 trả đúng một câu: **người implement cần chốt sẵn cái gì để không phải đoán?** Cái đó khác nhau theo
-bài toán, nên §6 **không có bộ subsection cố định** — chỉ có 4 luật chung:
+bài toán, nên §6 **không có bộ subsection cố định** — chỉ có mục mở đầu `Tổng quan thiết kế` và các luật chung:
 
 1. **Một hạng mục cần chốt = một `### DS<n> — <tên hạng mục>`** — `DS1 — Database Schema`,
    `DS2 — API Design`, `DS3 — Test Strategy`. Heading nói **loại contract** để skim được; instance cụ thể
    (`order`, `POST /orders`) nằm trong thân section. Cấm nhãn rỗng không nói loại gì: "Cơ chế", "Chi tiết".
 2. **Viết ở dạng đối chiếu được**: bảng field/kiểu/bắt buộc, chữ ký hàm, mẫu request–response, bảng
-   state → transition, cây thư mục, bảng ánh xạ cũ → mới. Đoạn văn kể cách hoạt động là §3, không phải §6.
+   state → transition, cây thư mục, bảng ánh xạ cũ → mới. Cách các mảnh chạy cùng nhau thì
+   vẽ ở `Tổng quan thiết kế`, không viết thành đoạn văn dài.
 3. **Chỉ giữ `DS` có phase cover.** `DS` không xuất hiện ở dòng `Cover:` nào ⇒ không ai build theo, cắt
    (luật 17 — đây là chỗ grep ra được, không phải lời khuyên suông).
 4. **Số đo thật ghi kèm điều kiện đo** (version, ngày, cách đo).
@@ -359,6 +426,97 @@ bài toán, nên §6 **không có bộ subsection cố định** — chỉ có 4
 
 [`template.md`](template.md) điền sẵn §6 bằng ví dụ của **một** bài (bảng field + endpoint + test
 strategy) — đọc để lấy **dạng trình bày**, không copy tên section.
+
+### Tổng quan thiết kế — sơ đồ mở đầu §6
+
+Mục này cho người đọc thấy **thiết kế đặt lên hệ thống đang có như thế nào**: hệ thống hiện có những phần nào,
+plan thêm gì, sửa gì, và các phần nối với nhau ra sao. Nó nằm ở `### Tổng quan thiết kế`, ngay dưới
+`## 6. Design`, trước `DS1`.
+
+**Tổng quan và các `DS` là hai mức zoom của cùng một thiết kế, và cả hai đều đi ra từ các `D` ở §5.** Tổng quan
+là cái nhìn chung. Mỗi `DS` phóng to một chỗ trong đó thành contract chi tiết. Thứ tự viết: chốt `D`, vẽ tổng
+quan, rồi viết từng `DS`. Khi một `D` đổi, agent sửa cả hai mức.
+
+**Mức kiến trúc hệ thống: C2 (Container) của C4.** Hình cho thấy hệ thống gồm những khối nào, mỗi khối giữ vai gì,
+dữ liệu nằm ở kho nào, và ranh giới với dịch vụ ngoài. Một khối là một phần chạy được hoặc một kho dữ liệu.
+
+| Có trong hình | Để cho `DS` (mức C3, C4) |
+| --- | --- |
+| khối và vai của nó, kho dữ liệu, dịch vụ ngoài | hàm, class, field, endpoint cụ thể, mã lỗi |
+| vùng cho biết khối thuộc về ai: web, hệ thống này, dịch vụ ngoài | cấu trúc bên trong một khối |
+| mũi tên nói việc hay dữ liệu đi qua giữa hai khối | thứ tự gọi hàm |
+
+- Vẽ C2 bằng `flowchart` với mỗi vùng là một `subgraph`. Cú pháp `C4Container` của mermaid còn thử nghiệm, nên
+  không dùng.
+- Plan thêm một hệ thống ngoài mới thì có thêm hình C1 (System Context). Plan chỉ đổi bên trong một khối thì hình
+  chính là C3 của khối đó, kèm một câu nói khối đó nằm ở đâu trong hệ thống.
+
+**Bắt đầu từ hệ thống hiện tại.** Trước khi vẽ, agent đọc code để biết phần nào đang có và đang nối với nhau
+ra sao. Không vẽ theo trí nhớ hay theo doc cũ.
+
+- Hình có cả phần đang có mà thiết kế dựa vào, dù plan không sửa phần đó. Chỉ vẽ phần mới thì người đọc không
+  biết nó cắm vào đâu.
+- Tên khối là tên thật: tên service, agent, kho dữ liệu trong code hay config. Tên của khối đang có phải grep ra
+  được. Dòng dưới tên ghi vai của khối bằng chữ thường.
+- Người đọc phân biệt được bốn loại: giữ nguyên, bị sửa, làm mới, bị bỏ. Ở `flowchart` thì dùng màu xám, vàng,
+  xanh, đỏ viền đứt, kèm một dòng chú thích màu. Dạng khác thì đánh dấu bằng thứ dạng đó có.
+- Khối đang có mà được thêm một hàm là **bị sửa**, không phải làm mới. Tên hàm mới nằm ở `DS`.
+- Nếu một phần đang có làm được việc cần làm, thì thiết kế dùng lại nó. Nếu vẫn làm mới, thì một `D` ở §5 ghi
+  lý do.
+- Dự án mới chưa có code thì ghi một câu nói rõ điều đó, rồi vẽ toàn bộ là phần làm mới.
+
+**Thêm hình khác khi C2 chưa đủ.** C2 không cho thấy thứ tự theo thời gian, vòng đời trạng thái hay quan hệ dữ
+liệu. Nếu điều khó hiểu nhất của thiết kế nằm ở đó, thì agent thêm một hình dạng mermaid bất kỳ cho thấy rõ điều
+đó. Mục đích là người đọc hiểu thiết kế dễ dàng và chính xác. Ví dụ bên dưới chỉ là một cách, không phải khuôn.
+
+**Nối hai mức với nhau:** mỗi `DS` có mặt trong tổng quan, số ghi ngay tại chỗ nó phóng to. `DS` không vẽ được,
+ví dụ `Test Strategy`, thì ghi một dòng dưới hình. Mục này không mang số `DS`, vì không phase nào build riêng nó.
+
+**Kiểm tổng quan** — agent làm trước khi đưa plan cho người duyệt:
+
+| Đối chiếu | Câu hỏi | Ai kiểm |
+| --- | --- | --- |
+| `D` → tổng quan | Mỗi `D` làm đổi hệ thống có thấy được trong hình không? Hình có gì trái với một `D` không? | agent đọc |
+| `D` → `DS` | Mỗi `DS` đi ra từ `D` nào? `D` ghi `→ DS<n>`, hoặc `DS` ghi `(D<n>)` | `verify.py` |
+| tổng quan ↔ `DS` | `DS` nào chưa có mặt trong hình? Hộp mới hay bị sửa nào chưa có `DS` tả chi tiết? | `verify.py` |
+| tổng quan → code | Phần đang có và mũi tên giữa chúng có đúng với code không? | agent grep từng tên |
+
+Khi `DS` không nối với `D` nào: nếu `D` dẫn tới nó đã có, thì ghi mối nối. Nếu chưa có, thì một quyết định đang
+được chốt ngầm trong `DS`: viết nó thành `D` để người duyệt thấy, hoặc cắt `DS` đó.
+
+**Khi nào bỏ:** plan có dưới 3 `DS` và chỉ chạm một thành phần.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'titleColor':'#1b2230','textColor':'#1b2230','lineColor':'#64748b','edgeLabelBackground':'#ffffff'},'flowchart':{'subGraphTitleMargin':{'top':6,'bottom':16}}}}%%
+flowchart TB
+  subgraph WEB["WEB"]
+    W["Trang đặt hàng<br/>DS4"]:::chg
+  end
+  subgraph SYS["HỆ THỐNG ĐƠN HÀNG"]
+    A["API đơn hàng<br/>nhận và kiểm đơn<br/>DS2"]:::chg
+    K[("Redis<br/>khoá chống trùng 24h<br/>DS3")]:::new
+    D[("Postgres<br/>đơn hàng<br/>DS1")]:::chg
+  end
+  subgraph EXT["ĐƠN VỊ GIAO HÀNG"]
+    G["API giao hàng"]:::same
+  end
+  W -->|gửi đơn| A
+  A -->|đơn này<br/>đã có chưa| K
+  A -->|ghi đơn| D
+  A -->|báo đơn mới| G
+  classDef same fill:#f3f4f6,stroke:#6b7280,color:#1b2230
+  classDef chg fill:#fde68a,stroke:#b45309,stroke-width:2px,color:#1b2230
+  classDef new fill:#bbf7d0,stroke:#15803d,stroke-width:3px,color:#1b2230
+  style WEB fill:#eff6ff,stroke:#64748b,stroke-dasharray:4 3,color:#1b2230
+  style SYS fill:#eef2ff,stroke:#64748b,stroke-dasharray:4 3,color:#1b2230
+  style EXT fill:#faf7f2,stroke:#64748b,stroke-dasharray:4 3,color:#1b2230
+  linkStyle default stroke:#64748b,stroke-width:1.5px,color:#1b2230
+```
+
+Đọc hình ví dụ: plan thêm một kho Redis, sửa trang đặt hàng, API và Postgres, và không đụng đơn vị giao hàng.
+Kiểu dữ liệu, payload, mã lỗi vẫn nằm trong bảng của từng `DS`.
+
+### Hạng mục `DS`
 
 Gợi ý thứ thường phải chốt — chọn đúng bài, **không điền cho đủ bảng**:
 
@@ -450,8 +608,8 @@ python3 .claude/skills/write-plan/verify.py .docs/042-slug.md   # exit 1 nếu c
 
 | Mức       | Bắt gì                                                                                                                                                                                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ERROR** | khung section thiếu · sai tên · sai thứ tự · `Cover:` / `(D<n>)` / `→ DS<n>` / `dựa vào P<n>` trỏ vào ID không tồn tại hoặc đã gạch · `DS` không phase nào nhận trọn (hoặc ≥2 phase cùng nhận) · phase không cover `DS` nào (trừ phase 0 và phase nghiệm thu) · phase thiếu Actions/Gate · §7 thiếu ô `👤 plan này được duyệt` ngoài mọi phase · phase cuối không phải nghiệm thu · `status: approved`/`done` mà còn dòng bê nguyên chỗ trống của `template.md` · Gate trích `BH<n>` không có trong bảng §3 · `P` không `D` nào nhắc tới · `status: done` mà còn `[ ]` · `status: approved` mà ô duyệt chưa tick · duyệt khi còn `P` **chưa chạy** |
-| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
+| **ERROR** | khung section thiếu · sai tên · sai thứ tự · `Cover:` / `(D<n>)` / `→ DS<n>` / `dựa vào P<n>` trỏ vào ID không tồn tại hoặc đã gạch · `DS` không phase nào nhận trọn (hoặc ≥2 phase cùng nhận) · phase không cover `DS` nào (trừ phase 0 và phase nghiệm thu) · phase thiếu Actions/Gate · §7 thiếu ô `👤 plan này được duyệt` ngoài mọi phase · phase cuối không phải nghiệm thu · `status: approved`/`done` mà còn dòng bê nguyên chỗ trống của `template.md` · Gate trích `BH<n>` không có trong bảng §3 · `P` không `D` nào nhắc tới · tổng quan ghi `DS` không tồn tại hoặc đã gạch · `status: done` mà còn `[ ]` · `status: approved` mà ô duyệt chưa tick · duyệt khi còn `P` **chưa chạy** |
+| **WARN**  | `D` dài >5 dòng · `[x]` không có số/ngày làm bằng chứng · item thiếu 🤖/👤 · phase nhận trọn `DSn` mà Gate không nhắc `DSn` · phase nghiệm thu ít item Gate hơn số bullet §2 · `D` thiếu 🤖/👤 ở heading · `D` có ngày tháng ở heading (kể cả `D` đã bỏ) · §1–§3 có tên trông như trong code, cả trong nhãn node · §1–§3 trỏ `P`/`D`/`DS` · §3 không có hình (luật 23) · §6 có từ 3 `DS` mà không có `Tổng quan thiết kế`, hay tổng quan không có hình · `DS` không nối với `D` nào · `DS` không có mặt trong tổng quan · hộp mới hay bị sửa trong tổng quan không ghi `DS` · §3 hai hình giống hệt nhau · khác hướng · không chung node nào · hình `Sau plan` thêm node mà không tô màu · hai hình cùng bộ hộp mà không hộp nào được đánh dấu · còn chỗ trống chưa điền (khi `draft`) · `BH` không Gate nào nhắc · `P` thiếu `**Biết để làm gì:**` / `**Cách chạy lại:**` / `**Kết quả:**` · `P` trỏ ngược về `D<n>` · §2 nhắc bed/fixture/dữ liệu mẫu (luật 5)                                                                                                                                                                           |
 | **INFO**  | bảng phủ `DS → phase` · `P` chưa chạy thì `D` nào chưa có nền · `D` không action nào trích — **không phải lỗi** (luật 17)                                                                                                                                                                                     |
 
 **Có ERROR thì làm gì** — `verify.py` không tự sửa doc (`--fix` sẽ luôn đoán sai, vì mỗi ERROR có ít nhất
@@ -467,7 +625,7 @@ hai hướng sửa lệch nhau về scope):
 | §7 thiếu ô duyệt ngoài phase                | chuyển dòng đó từ phase 0 ra dưới Legend · viết mới        | agent — chỉ là chuyển chỗ (luật 2) |
 | phase cuối không phải nghiệm thu            | thêm phase nghiệm thu · đổi tên phase cuối nếu nó vốn là   | agent dựng khung; Gate ứng bullet §2 thì hỏi (luật 21) |
 
-**Không bắt được, phải tự đọc:** hành vi trong bảng §3 có khớp logic trên hình không
+**Không bắt được, phải tự đọc:** tổng quan §6 có đúng với các `D` và với code hiện tại không · hành vi trong bảng §3 có khớp logic trên hình không
 (§"§3 Mental model") · item có kiểm được thật không · Gate có đúng bằng chứng cho contract không ·
 phase chia theo "cái dùng được trước" hay theo tầng · `DS` có phải contract đối chiếu được hay chỉ là văn xuôi ·
 giải pháp có phải cách nhỏ nhất giải được §1 · §1–§3 người chưa mở repo đọc có hiểu không (luật 23 —
