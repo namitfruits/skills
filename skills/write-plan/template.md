@@ -94,16 +94,19 @@ _(Nhiều câu hỏi cùng đầu vào, cùng cách chạy thì là **một** `P
 ### D0 🤖 — <câu quyết định, 1 dòng>
 
 **Lý do:** <1 dòng — **không phải `D` nào cũng có probe**; `D` này không cần nên không trỏ `P` nào>
+
 **Phương án đã loại:** <1 dòng — cái gì, vì sao loại> _(bỏ dòng này nếu không có)_
 
 ### D1 👤 — <câu quyết định, 1 dòng>
 
 **Lý do:** <1 dòng> — dựa vào `P1` · `P2` _(mỗi `P` phải có ít nhất một `D` nhắc, chiều ngược lại không bắt buộc — luật 16)_
+
 _(mỗi D ≤5 dòng — luật 13. Chi tiết dài hơn xuống `DS<n>` ở §6, D trỏ tới)_
 
 ### ~~D2~~ — <câu quyết định cũ, giữ nguyên chữ>
 
 **Đổi (YYYY-MM-DD):** bỏ — <lý do>
+
 _(luật 14 — gạch ID, giữ nguyên câu cũ, không đánh số lại; ngày nằm ở dòng `**Đổi**`, không lên heading)_
 
 ## 6. Design

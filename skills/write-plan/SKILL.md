@@ -121,7 +121,7 @@ skill này, đừng giữ hai bản luật.
     cần probe (§"§4 Probe"). Người duyệt thấy được câu hỏi nào đã được cân nhắc, thay vì phải đoán agent
     quên hay đã xét.
 12. **Lead-in chỉ viết khi có quan hệ với plan khác**, dùng đúng 3 nhãn đóng (§Lead-in).
-13. **Mỗi quyết định có ID `D0`…`Dn` và ≤5 dòng.** Dài hơn ⇒ chi tiết xuống §6, và `D` **trỏ bằng ID**:
+13. **Mỗi quyết định có ID `D0`…`Dn` và ≤5 dòng**, không tính dòng trống. Giữa `**Lý do:**` và `**Phương án đã loại:**` có một dòng trống, để hai phần hiển thị thành hai đoạn. Dài hơn ⇒ chi tiết xuống §6, và `D` **trỏ bằng ID**:
     `→ DS4`, không viết "xem phần thiết kế bên dưới".
 14. **`D-ID` · `P-ID` · `DS-ID` · `BH-ID` đều append-only** — không đánh số lại, không tái dùng. Bỏ đi ⇒ giữ
     heading/dòng: gạch ID thành `### ~~D4~~ — <câu quyết định cũ>`, **giữ nguyên câu cũ**, rồi thêm một
@@ -396,7 +396,7 @@ Plan này không có probe. Không còn câu hỏi khả thi nào có thể lậ
 | --- | --- | --- |
 | 1. Bàn với user | tìm câu hỏi mà câu trả lời lật được một quyết định. Không có câu nào thì viết luôn §1–§7 | `draft` |
 | 2. Lượt 1 | viết §1–§4, đưa user xem Problem, Goal và danh sách câu hỏi. Probe tốn tiền hay tạo tài nguyên thì xin phép | `probing` |
-| 3. Chạy | chạy từng `P`, một lần chạy trả lời mọi câu con của nó, ghi kết quả vào plan ngay khi có, không dồn tới cuối | `probing` |
+| 3. Chạy | chạy từng `P`, chỉ chạy lại câu con chưa có câu trả lời, ghi kết quả vào plan ngay khi có, không dồn tới cuối | `probing` |
 | 4. Báo kết quả | nói câu trả lời của từng `P` và hướng nó dẫn tới. Có nhiều hướng thì user chọn | `probing` |
 | 5. Lượt 2 | viết §5–§7. `D` dựa vào probe thì ghi `dựa vào P<n>` | `draft` |
 
@@ -450,8 +450,8 @@ thế nào · ra số gì**.
 ### Nhiều câu hỏi, một probe
 
 **Probe là một cách làm, không phải một câu hỏi.** Khi nhiều câu hỏi cần cùng đầu vào và cùng cách chạy, ví dụ cùng
-một token của một dịch vụ, thì chúng là **một** `P`: một số, một thư mục, một lần chạy trả lời hết. Mỗi câu hỏi là một
-mục con có chữ cái, và mang đủ bộ ba: **câu hỏi · biết để làm gì · kết quả**.
+một token của một dịch vụ, thì chúng là **một** `P`: một số, một thư mục, một cách chạy. Chạy lại một câu thì
+kết quả các câu khác giữ nguyên. Mỗi câu hỏi là một mục con có chữ cái, và mang đủ bộ ba: **câu hỏi · biết để làm gì · kết quả**.
 
 ```markdown
 ### P2 — Một API key của cổng thanh toán có đủ cho mọi việc app cần không?
