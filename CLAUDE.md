@@ -123,40 +123,34 @@ skill chính của plan.
 ## Probe
 
 Probe là script thăm dò một câu hỏi kỹ thuật trước khi plan chốt quyết định, ứng với một mục `### P<n>` trong §4
-Probe của plan. Mỗi plan có một thư mục probe; mỗi `P<n>` là một thư mục con:
+Probe của plan. Chỗ đặt và cách đánh số theo skill `write-plan`, mục "Code thử của probe": mỗi probe một thư mục
+`.probes/pN-<slug>/`, số `P` dùng chung cho cả repo.
 
 ```text
-.probes/009-design-uiux-tien-do-dung/
-  P1-quick-check/
-    probe.mjs
-    probe.log
-  P2-poll-file/
-    probe.mjs
-    probe.log
-    page.html
+.probes/p6-poll-file/
+  README.md
+  probe.mjs
+  probe.log
+  page.html
 ```
 
-- Tên thư mục plan là tên file plan bỏ đuôi `.md`. Nhờ vậy `ls .probes` khớp từng dòng với `ls .plans`.
-- Tên thư mục con là mã `P<n>` trong plan, thêm vài chữ tả câu hỏi.
-- Khi probe chạy trước lúc có file plan, agent lấy số kế tiếp trong `.plans/` và slug định đặt cho plan. File plan
-  viết sau dùng đúng tên đó. Nếu đổi tên plan, thì đổi tên thư mục probe theo.
+Thư mục dạng `.probes/NNN-<tên plan>/P<n>-<slug>/` là probe của các plan từ 022 trở về trước. Plan đã trích đường dẫn
+đó nên agent không đổi tên, và không tạo thêm thư mục theo dạng đó.
 
-Luật cho từng probe:
+Luật riêng của repo này cho từng probe:
 
 - Thư mục probe chứa mọi thứ script cần: script, page thử, file đầu vào chép từ chỗ khác. Probe không ghi ra `.tests/`
   hay `.design-uiux/`. Nhờ vậy khi skill đổi, probe vẫn chạy lại được trên đúng đầu vào lúc đo.
 - Script tìm file theo thư mục của chính nó (`import.meta.url`), nên chạy từ đâu cũng được.
-- Dòng **Cách chạy lại:** trong plan ghi lệnh chạy từ gốc repo, vd
-  `node .probes/009-design-uiux-tien-do-dung/P2-poll-file/probe.mjs`.
 - Nếu script cần thứ nằm ngoài repo (Playwright, Chrome), thì script nhận đường dẫn qua biến môi trường hoặc tham
   số. Dòng **Cách chạy lại:** ghi luôn biến đó, vd `PW_DIR=<thư mục có node_modules/playwright>`.
 - Script ghi kết quả ra file cùng tên, đuôi `.log` (`probe.mjs` ra `probe.log`). Dòng đầu log ghi ngày chạy và version
   của thứ được đo: Node, Chrome, Alpine…
-- Dòng **Kết quả:** trong plan nêu số đo và tên file log chứa số đó.
+- `README.md` nêu tên file log chứa từng số đo.
 - Khi cần đo thêm một biến thể, agent viết script và log mới (`probe2.mjs`, `probe2.log`). Log mà plan đã trích không
   bị ghi đè.
-- Khi plan sau dùng lại probe của plan trước, dòng **Cách chạy lại:** của plan sau trỏ vào thư mục của plan trước.
-  Agent không chép probe sang thư mục plan mới.
+- Khi plan sau dùng lại probe của plan trước, dòng **Cách chạy lại:** của plan sau trỏ vào thư mục probe đã có. Agent
+  không chép probe sang thư mục mới.
 - `.probes/` nằm trong `.gitignore`. Probe chỉ có ở máy đã chạy nó, agent không commit probe.
 
 Probe khác chạy thử skill: probe hỏi thiết kế có đứng được không, chạy trước khi chốt plan. Chạy thử gọi skill thật để

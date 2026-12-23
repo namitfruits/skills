@@ -62,7 +62,7 @@ append-only như `D`/`DS` (luật 14):
 
 ## 4. Probe
 
-_(Còn `P` chưa chạy thì file dừng ở hết §4 với `status: probing`, chưa viết §5–§7 — luật 16)_
+_(Còn `P` chưa chạy thì file dừng ở hết §4 với `status: probing`, chưa viết §5–§7 — luật 16. Số `P` dùng chung cả project: thay `P1`, `P2` bằng số kế tiếp)_
 
 _(luôn có — luật 11. Không có probe thì xoá các block `P` bên dưới, thay bằng:_
 _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể lật một quyết định ở §5:" rồi mỗi câu hỏi đã xét một dòng lý do)_
@@ -70,7 +70,7 @@ _"Plan này không có probe. Không còn câu hỏi khả thi nào có thể l�
 ### P1 — <câu hỏi chưa biết, trả được bằng có/không hoặc bằng số>
 
 **Biết để làm gì:** <kết quả này đổi cái gì — tả ngã ba đường, đừng chép tên `D` nào>
-**Cách chạy lại:** `<script · lệnh · commit>` — đủ để người khác chạy lại, không phải "đã thử tay thấy được"
+**Cách chạy lại:** `cd .probes/p<N>-<slug> && <lệnh>` — đủ để người khác chạy lại; probe chỉ là một lệnh thì ghi thẳng lệnh
 **Kết quả:** **<có · không · con số>** — <ngày YYYY-MM-DD, phiên bản, link thư mục probe nếu có>
 
 ### P2 — <câu hỏi>

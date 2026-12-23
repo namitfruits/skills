@@ -43,6 +43,7 @@ Skill quy định **hình dạng doc**; project quy định **chỗ cắm**. Th�
 | Binding cần biết                                    | Default nếu project không quy định                                           |
 | --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Thư mục + cách đặt tên doc plan                     | `.docs/NNN-slug.md` — không có thì `.plans/NNN-slug.md`; slug lowercase-kebab, `NNN` = số kế tiếp |
+| Thư mục code thử của probe                          | `.probes/pN-<slug>/` (§"Code thử của probe")                                 |
 | Front matter thêm ngoài bộ chuẩn                    | không có ⇒ dùng đúng bộ ở `template.md`                                      |
 | **Doc nguồn** nào phải ghi ở phase 0                | không có ⇒ bỏ hẳn phase 0, để trống số 0, mở màn bằng Phase 1 (luật 2)       |
 | **Hệ ID công việc** (backlog/issue/ticket)          | không có ⇒ bỏ bước ID, plan tự mô tả scope                                   |
@@ -238,7 +239,7 @@ skill này, đừng giữ hai bản luật.
 | 2   | **Goal**         | trạng thái quan sát được sau khi xong + Ngoài scope                    |
 | 3   | **Mental model** | **bây giờ chạy thế nào** · **sau plan chạy thế nào** (cùng đường, chỉ chỗ đổi) · hình · hành vi đổi ra sao (`BH1`…`BHn`) · không đụng |
 | —   | `---`            | ngăn phần người đọc (1–3, luật 23) với phần người làm (4–7)            |
-| 4   | **Probe**        | `### P1`…`Pn` — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
+| 4   | **Probe**        | `### P<n>`, số dùng chung cả project — heading = câu hỏi; `**Biết để làm gì:**` · `**Cách chạy lại:**` · `**Kết quả:**`. Dây nối ID nằm ở `D` (§5). Không có probe ⇒ câu "Plan này không có probe" + mỗi câu hỏi đã xét một dòng lý do |
 | 5   | **Decisions**    | `D0`…`Dn`, mỗi D ≤5 dòng, heading ghi 🤖/👤 ai quyết — **cái được duyệt, cái plan sau lật** |
 | 6   | **Design**       | `Tổng quan thiết kế` (sơ đồ kiến trúc mức C2, đặt lên hệ thống đang có) · `DS1`…`DSn` append-only — contract đối chiếu được; **số & tên tùy bài toán** |
 | 7   | **Phases**       | Legend → ô duyệt → `### Phase 0…n` (Goal · **Cover** · Actions · Gate); phase 0 optional, phase cuối là nghiệm thu |
@@ -407,6 +408,18 @@ Plan này không có probe. Không còn câu hỏi khả thi nào có thể lậ
   bản. Code thử và log dài để ở thư mục probe, plan ghi thêm link. Chỉ ghi link là chưa đủ: người đọc plan phải
   thấy câu trả lời mà không mở file khác.
 
+### Code thử của probe
+
+- Mỗi probe có một thư mục `.probes/pN-<slug>/`, `N` là số của `P`. Ví dụ: `P12` nằm ở
+  `.probes/p12-notify-pooler/`. Project đặt chỗ khác thì theo binding ở bước 0.
+- Thư mục đó **tách khỏi code chính**: có file cấu hình và gói cài riêng, và build, test, lint của project không
+  quét nó. Code chính không import code thử.
+- `README.md` trong thư mục ghi cách chạy lại và kết quả chi tiết. §4 của plan ghi câu trả lời, ngày, phiên bản,
+  và link tới thư mục.
+- Khi probe chỉ là một lệnh, agent ghi thẳng lệnh vào `**Cách chạy lại:**` và không tạo thư mục.
+- **Số `P` dùng chung cho cả project**, probe mới lấy số kế tiếp sau số lớn nhất trong các plan và trong
+  `.probes/`. Mọi probe chung một thư mục `.probes/`, nên hai plan cùng đếm từ `P1` sẽ tranh nhau `p1-…`.
+
 ### Hình dạng một block `P`
 
 Mỗi thăm dò một block `### P<n>`, cùng hình dạng với `D` và `DS`: **hỏi gì · biết để làm gì · chạy lại
@@ -416,7 +429,7 @@ thế nào · ra số gì**.
 ### P1 — Pooler có giữ được `LISTEN/NOTIFY` 30′ không?
 
 **Biết để làm gì:** rớt thì cả hướng realtime sập, phải quay về polling — thêm một job định kỳ
-**Cách chạy lại:** `scripts/probe-notify.mjs`, 200 event
+**Cách chạy lại:** `cd .probes/p1-notify-pooler && npm start`, 200 event
 **Kết quả:** rớt 3/200 sau 6′ — 2026-09-04, pg15.4
 ```
 
@@ -443,7 +456,7 @@ chỗ người đọc gặp nó trước khi §5 định nghĩa.
   người tiêu thụ, cùng cách `DS` phải có phase cover và `BH` phải có Gate nhắc.
 - **`**Cách chạy lại:**` ghi đủ để người khác chạy lại** (script · lệnh · commit), không phải "đã thử
   tay thấy được". Probe không chạy lại được thì kết quả của nó không phải bằng chứng.
-- `P-ID` append-only như `D` (luật 14).
+- `P-ID` append-only như `D` (luật 14), và dùng chung cho cả project (§"Code thử của probe").
 
 **Khác `DS Test Strategy`:** `P` hỏi *có làm được không* — trước khi quyết. Test Strategy đo *đã làm tới
 đâu* — sau khi quyết, dùng lại ở Gate §7. Cùng một script phục vụ cả hai thì `DS` đó **trỏ về `P1`**, không chép lại.
